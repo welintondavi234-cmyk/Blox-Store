@@ -163,9 +163,29 @@ async function checkout(){
 }
 async function uploadImage(file){
  if(!file)return null;
+ if(!user)throw Error("Você precisa entrar na conta de administrador.");
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw Error("Use JPG, PNG ou WEBP de até 5 MB.");
+ await user.reload();
+ await user.getIdToken(true);
+ if(!user.emailVerified)throw Error("Seu e-mail ainda não está verificado. Abra o link enviado pelo Firebase e depois saia e entre novamente na loja.");
  const path="products/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
- const ref=storage.ref(path);await ref.put(file,{contentType:file.type});return await ref.getDownloadURL();
+ const ref=storage.ref().child(path);
+ try{
+  await ref.put(file,{contentType:file.type});
+  return await ref.getDownloadURL();
+ }catch(err){
+  console.error("Firebase Storage upload:",err.code,err.message);
+  const messages={
+   "storage/unauthorized":"Firebase bloqueou o envio. Confira se publicou as regras do Storage e se o e-mail administrador está verificado.",
+   "storage/bucket-not-found":"O bucket do Firebase Storage não foi encontrado. Confira o bucket nas configurações do projeto.",
+   "storage/project-not-found":"Projeto Firebase não encontrado para o Storage.",
+   "storage/quota-exceeded":"O limite de armazenamento do Firebase foi atingido.",
+   "storage/unauthenticated":"Sua sessão expirou. Saia da loja e entre novamente.",
+   "storage/retry-limit-exceeded":"A conexão falhou durante o envio. Tente novamente.",
+   "storage/invalid-checksum":"O arquivo não foi recebido corretamente. Tente outra imagem."
+  };
+  throw Error((messages[err.code]||err.message||"Falha ao enviar imagem")+" (Código: "+(err.code||"desconhecido")+")");
+ }
 }
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!admin())return notify("Acesso negado.");
