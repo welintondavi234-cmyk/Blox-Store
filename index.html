@@ -254,7 +254,7 @@ async function renderAdmin(){
   const snap=await db.collection("orders").get();
   const data=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   $("adminOrders").innerHTML=data.map(o=>{
-   const confirm=(o.status==="Aguardando pagamento"||o.status==="Pagamento em análise")?'<button class="btn small" onclick="confirmOrderPaid(\''+o.id+'\')">Confirmar pagamento</button>':"";
+   const confirm=(o.status==="Aguardando pagamento"||o.status==="Pagamento em análise"||o.status==="Recebido")?'<button class="btn small" onclick="confirmOrderPaid(\''+o.id+'\')">Confirmar pagamento</button>':"";
    const chat=o.status==="Pago"?'<button class="btn ghost small" onclick="openOrderChat(\''+o.id+'\')">Abrir chat</button>':"";
    return '<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+esc(o.userId)+' · '+esc(o.status)+'</small><br><small>'+esc((o.items||[]).map(i=>i.name+' × '+i.quantity).join(", "))+'</small><div class="order-actions">'+confirm+chat+'</div></div><b>'+money(o.total)+'</b></div>';
   }).join("")||'<p class="empty">Nenhum pedido recebido.</p>';
