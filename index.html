@@ -306,6 +306,16 @@ async function renderAdmin(){
 init();
 </script>
 
+<script>
+(function(){
+ const launch=document.getElementById("bloxiaLaunch");
+ const panel=document.getElementById("bloxiaWidget");
+ const close=document.getElementById("bloxiaClose");
+ if(!launch||!panel||!close)return;
+ launch.addEventListener("click",function(){panel.classList.toggle("open");});
+ close.addEventListener("click",function(){panel.classList.remove("open");});
+})();
+</script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-ai.js";
@@ -320,8 +330,7 @@ const bloxiaConfig={
 const bloxiaApp=getApps().length?getApps()[0]:initializeApp(bloxiaConfig);
 let bloxiaModel=null,bloxiaHistory=[];
 const panel=document.getElementById("bloxiaWidget"),messages=document.getElementById("bloxiaMessages"),input=document.getElementById("bloxiaInput"),send=document.getElementById("bloxiaSend"),typing=document.getElementById("bloxiaTyping");
-document.getElementById("bloxiaLaunch").addEventListener("click",()=>panel.classList.toggle("open"));
-document.getElementById("bloxiaClose").addEventListener("click",()=>panel.classList.remove("open"));
+
 function addBloxiaMessage(text,role){const el=document.createElement("div");el.className="bloxia-msg "+role;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
 try{
  const ai=getAI(bloxiaApp,{backend:new GoogleAIBackend()});
