@@ -25,7 +25,7 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
 .hidden{display:none!important}.modal-bg{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}.modal{width:min(450px,100%);max-height:92vh;overflow:auto;background:#171321;border:1px solid #594071;border-radius:16px;padding:25px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 20px}.close{float:right;background:none;border:0;color:white;font-size:25px}.field{display:block;margin:12px 0}.field span{display:block;color:#c8bdd7;font-size:12px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #40334f;border-radius:8px;background:#0d0b14;color:white;padding:13px}.modal .btn{width:100%;margin-top:8px}.modal-note{font-size:11px;color:#a59bb2;line-height:1.6;margin-top:13px}
 #cartPanel{position:fixed;z-index:31;right:-440px;top:0;width:min(410px,100%);height:100%;overflow:auto;background:#15111f;border-left:1px solid #49345e;padding:24px;transition:.25s}#cartPanel.open{right:0}.overlay{position:fixed;inset:0;z-index:30;background:#000a;display:none}.overlay.show{display:block}.cart-row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #342942;align-items:center}.cart-row img{width:55px;height:55px;object-fit:cover;border-radius:8px}.cart-row .grow{flex:1}.cart-row small{display:block;color:#bd91ff;margin-top:5px}.qty{display:flex;gap:7px;align-items:center;margin-top:7px}.qty button{border:0;background:#39264f;color:white;border-radius:5px;padding:5px 9px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:24px 0}
 .panel{background:#171321;border:1px solid #42334f;border-radius:13px;padding:21px;margin-bottom:18px}.panel h3{margin:0 0 15px}.admin-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #352a43}.admin-list-row:last-child{border:0}.admin-list-row small{color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel .field{margin:10px 0}.profile{background:#1b1628;border:1px solid #42334f;padding:18px;border-radius:12px;margin-bottom:12px}
-.toast{position:fixed;z-index:60;bottom:22px;left:50%;transform:translate(-50%,100px);background:#241a32;border:1px solid #8657c1;border-radius:9px;padding:13px 19px;transition:.25s}.toast.show{transform:translate(-50%,0)}
+.chat-modal{width:min(620px,100%);height:min(720px,90vh);display:flex;flex-direction:column}.chat-log{flex:1;overflow:auto;background:#0e0b15;border:1px solid #382b49;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:220px}.chat-msg{max-width:82%;padding:10px 12px;border-radius:12px;background:#282035;overflow-wrap:anywhere}.chat-msg.mine{align-self:flex-end;background:#58318a}.chat-msg small{display:block;color:#d4c4e5;font-size:10px;margin-top:5px}.chat-compose{display:flex;gap:8px;margin-top:12px}.chat-compose textarea{flex:1;min-width:0;resize:vertical;background:#0d0b14;color:white;border:1px solid #40334f;border-radius:8px;padding:12px}.order-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.order-actions .btn{width:auto}.toast{position:fixed;z-index:60;bottom:22px;left:50%;transform:translate(-50%,100px);background:#241a32;border:1px solid #8657c1;border-radius:9px;padding:13px 19px;transition:.25s}.toast.show{transform:translate(-50%,0)}
 @media(max-width:950px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-orb{right:7%;opacity:.35}}
 @media(max-width:620px){header{height:65px;padding:0 4%}nav{display:none}.logo{font-size:21px}.actions .btn{padding:10px;font-size:11px}.hero{padding:65px 6%;min-height:390px}.hero-orb{width:130px;height:130px;right:-15px}.trust{grid-template-columns:1fr;gap:17px}.trust div{text-align:left}section{padding:42px 5%}.products{gap:11px}.product-photo{height:135px}.product-body{padding:11px}.product h3{font-size:14px}.product p{font-size:11px}.price{font-size:18px}.promo{margin:0 5%;padding:24px}.grid2{grid-template-columns:1fr}}
 </style>
@@ -65,7 +65,7 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
  </div></aside>
 <div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. Este registro não confirma pagamento. Nenhuma cobrança é realizada nesta etapa.</p></aside>
 <div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na Blox STORE</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Firebase. Você receberá um e-mail para verificar seu endereço.</p></div></div>
-<div class="toast" id="toast"></div>
+<div class="modal-bg hidden" id="chatModal"><div class="modal chat-modal"><button class="close" onclick="closeOrderChat()">×</button><h2 id="chatTitle">Chat do pedido</h2><p class="modal-note">Conversa privada deste pedido.</p><div class="chat-log" id="chatLog"><p class="empty">Carregando mensagens...</p></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="2" maxlength="1500" required placeholder="Escreva sua mensagem..."></textarea><button class="btn" type="submit">Enviar</button></form><p class="modal-note">Não envie senhas pessoais, códigos de verificação ou dados bancários pelo chat.</p></div></div><div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -81,7 +81,7 @@ const firebaseConfig={
  measurementId:"G-N9697PH44X"
 };
 const ADMIN_EMAIL="welintondavi234@gmail.com";
-let app=null,auth=null,db=null,storage=null,user=null,products=[],cart=[],filter="all",editing=null;
+let app=null,auth=null,db=null,storage=null,user=null,products=[],cart=[],filter="all",editing=null,activeChatOrder=null,chatUnsubscribe=null;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -148,8 +148,13 @@ async function refreshUI(){
 async function loadAccount(){
  if(!user||!db)return;
  $("profileInfo").innerHTML="<b>"+esc(user.displayName||"Cliente")+"</b><p style='color:#aaa;margin-top:8px'>"+esc(user.email)+"</p>";
- try{const snap=await db.collection("orders").where("userId","==",user.uid).get();const mine=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- $("myOrders").innerHTML=mine.length?mine.map(o=>'<div class="profile"><b>Pedido #'+esc(o.id.slice(0,8))+'</b><p style="color:#aaa;margin:8px 0">'+(o.createdAt?.toDate?o.createdAt.toDate().toLocaleString("pt-BR"):"")+'</p><p>'+money(o.total)+' — '+esc(o.status)+'</p></div>').join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
+ try{
+  const snap=await db.collection("orders").where("userId","==",user.uid).get();
+  const mine=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("myOrders").innerHTML=mine.length?mine.map(o=>{
+   const chat=o.status==="Pago" ? '<div class="order-actions"><button class="btn small" onclick="openOrderChat(\''+o.id+'\')">Abrir chat do pedido</button></div>' : '<p class="modal-note">O chat será liberado depois que o pagamento for conferido pela loja.</p>';
+   return '<div class="profile"><b>Pedido #'+esc(o.id.slice(0,8))+'</b><p style="color:#aaa;margin:8px 0">'+(o.createdAt?.toDate?o.createdAt.toDate().toLocaleString("pt-BR"):"")+'</p><p>'+money(o.total)+' — '+esc(o.status)+'</p>'+chat+'</div>';
+  }).join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
  }catch(err){$("myOrders").textContent="Não foi possível carregar pedidos: "+err.message;}
 }
 async function checkout(){
@@ -157,10 +162,47 @@ async function checkout(){
  if(!user){closeCart();openAuth("login");return notify("Entre ou crie sua conta antes de continuar.");}
  try{
   const items=cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),total=items.reduce((s,p)=>s+p.price*p.quantity,0);
-  await db.collection("orders").add({userId:user.uid,items,total,status:"Recebido",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  cart=[];updateCart();closeCart();await loadAccount();if(admin())await renderAdmin();notify("Pedido registrado. O pagamento ainda não está integrado.");
+  await db.collection("orders").add({userId:user.uid,items,total,status:"Aguardando pagamento",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  cart=[];updateCart();closeCart();await loadAccount();if(admin())await renderAdmin();notify("Pedido registrado! Aguarde as instruções de pagamento e a conferência da loja.");
  }catch(err){notify("Não foi possível registrar o pedido: "+err.message);}
 }
+async function confirmOrderPaid(id){
+ if(!admin()||!confirm("Confirme somente se você verificou o recebimento do Pix diretamente na conta responsável. Marcar este pedido como pago e liberar o chat?"))return;
+ try{
+  await db.collection("orders").doc(id).update({status:"Pago",paidAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await renderAdmin();notify("Pagamento confirmado. Chat liberado para este pedido.");
+ }catch(err){console.error(err);notify("Não foi possível atualizar o pedido: "+err.message);}
+}
+function closeOrderChat(){
+ if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
+ activeChatOrder=null;$("chatModal").classList.add("hidden");$("chatLog").innerHTML="";
+}
+async function openOrderChat(orderId){
+ if(!user||!db)return notify("Entre na sua conta.");
+ try{
+  const ref=db.collection("orders").doc(orderId),snap=await ref.get();
+  if(!snap.exists)return notify("Pedido não encontrado.");
+  const order=snap.data();
+  if(!admin()&&(order.userId!==user.uid||order.status!=="Pago"))return notify("O chat será liberado após a confirmação do pagamento.");
+  closeOrderChat();activeChatOrder=orderId;$("chatTitle").textContent="Chat do pedido #"+orderId.slice(0,8);$("chatModal").classList.remove("hidden");
+  chatUnsubscribe=ref.collection("messages").orderBy("createdAt","asc").onSnapshot(ms=>{
+   const rows=ms.docs.map(d=>d.data());
+   $("chatLog").innerHTML=rows.length?rows.map(m=>'<div class="chat-msg '+(m.senderId===user.uid?'mine':'')+'"><b>'+esc(m.senderRole==="admin"?"Loja Blox STORE":(m.senderEmail||"Cliente"))+'</b><div>'+esc(m.text)+'</div><small>'+(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("pt-BR"):"Enviando...")+'</small></div>').join(""):'<p class="empty">Ainda não há mensagens. Envie uma mensagem para iniciar a conversa.</p>';
+   $("chatLog").scrollTop=$("chatLog").scrollHeight;
+  },err=>{console.error(err);notify("Erro ao carregar chat: "+err.message);});
+ }catch(err){console.error(err);notify("Não foi possível abrir o chat: "+err.message);}
+}
+$("chatForm").addEventListener("submit",async e=>{
+ e.preventDefault();const message=$("chatText").value.trim();if(!message||!activeChatOrder||!user)return;
+ const send=e.currentTarget.querySelector("button");send.disabled=true;
+ try{
+  const ref=db.collection("orders").doc(activeChatOrder),snap=await ref.get(),order=snap.data();
+  if(!snap.exists||(!admin()&&(order.userId!==user.uid||order.status!=="Pago")))throw Error("Este chat não está disponível.");
+  await ref.collection("messages").add({senderId:user.uid,senderEmail:user.email||"",senderRole:admin()?"admin":"customer",text:message,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  $("chatText").value="";
+ }catch(err){notify("Não foi possível enviar: "+err.message);}
+ finally{send.disabled=false;}
+});
 async function imageFileToDataUrl(file){
  if(!file)return null;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Escolha uma imagem JPG, PNG ou WEBP.");
@@ -208,8 +250,14 @@ async function deleteProduct(id){if(!admin()||!confirm("Excluir este produto?"))
 async function renderAdmin(){
  if(!admin()||!db)return;
  $("adminProducts").innerHTML=products.length?products.map(p=>'<div class="admin-list-row"><div><b>'+esc(p.name)+'</b><br><small>'+money(p.price)+' · '+category(p.category)+'</small></div><div><button class="btn ghost small" onclick="editProduct(\''+p.id+'\')">Editar</button> <button class="btn red small" onclick="deleteProduct(\''+p.id+'\')">Excluir</button></div></div>').join(""):'<p class="empty">Nenhum produto cadastrado.</p>';
- try{const snap=await db.collection("orders").get();const data=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- $("adminOrders").innerHTML=data.map(o=>'<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+esc(o.userId)+' · '+esc(o.status)+'</small></div><b>'+money(o.total)+'</b></div>').join("")||'<p class="empty">Nenhum pedido recebido.</p>';
+ try{
+  const snap=await db.collection("orders").get();
+  const data=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $("adminOrders").innerHTML=data.map(o=>{
+   const confirm=(o.status==="Aguardando pagamento"||o.status==="Pagamento em análise")?'<button class="btn small" onclick="confirmOrderPaid(\''+o.id+'\')">Confirmar pagamento</button>':"";
+   const chat=o.status==="Pago"?'<button class="btn ghost small" onclick="openOrderChat(\''+o.id+'\')">Abrir chat</button>':"";
+   return '<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+esc(o.userId)+' · '+esc(o.status)+'</small><br><small>'+esc((o.items||[]).map(i=>i.name+' × '+i.quantity).join(", "))+'</small><div class="order-actions">'+confirm+chat+'</div></div><b>'+money(o.total)+'</b></div>';
+  }).join("")||'<p class="empty">Nenhum pedido recebido.</p>';
  }catch(err){$("adminOrders").innerHTML='<p>Erro ao carregar pedidos: '+esc(err.message)+'</p>';}
 }
 init();
