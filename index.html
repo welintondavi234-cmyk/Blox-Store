@@ -63,67 +63,58 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
  <button class="drawer-link hidden" id="drawerLogout" onclick="toggleMenu(false);logout()"><span class="glyph">↪</span> Sair da conta</button>
  <button class="drawer-link" id="drawerLogin" onclick="toggleMenu(false);openAuth('login')"><span class="glyph">⇥</span> Entrar / Criar conta</button>
  </div></aside>
-<div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. O pagamento precisa ser combinado por um meio de pagamento configurado pelo lojista.</p></aside>
-<div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na Blox STORE</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Supabase. Confirme seu e-mail se a verificação estiver habilitada.</p></div></div>
+<div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. Este registro não confirma pagamento. Nenhuma cobrança é realizada nesta etapa.</p></aside>
+<div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na Blox STORE</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Firebase. Você receberá um e-mail para verificar seu endereço.</p></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
-/* CONFIGURE COM A URL E A CHAVE ANON PUBLIC DO SEU PROJETO SUPABASE.
-   Nunca coloque service_role, senha de banco ou chave secreta neste arquivo. */
-const SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";
-const SUPABASE_ANON_KEY="COLE_AQUI_A_CHAVE_ANON_PUBLIC";
+const firebaseConfig={
+ apiKey:"AIzaSyDFbA8dZbddSQ4NeP0DdD_NEx84XmDq2Iw",
+ authDomain:"blox-store-9371b.firebaseapp.com",
+ projectId:"blox-store-9371b",
+ storageBucket:"blox-store-9371b.firebasestorage.app",
+ messagingSenderId:"109821990054",
+ appId:"1:109821990054:web:00fb9a9e1d14584a155067",
+ measurementId:"G-N9697PH44X"
+};
 const ADMIN_EMAIL="welintondavi234@gmail.com";
-let db=null,user=null,products=[],cart=[],filter="all",editing=null;
+let app=null,auth=null,db=null,storage=null,user=null,products=[],cart=[],filter="all",editing=null;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function notify(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800)}
-function admin(){return !!user&&user.email.toLowerCase()===ADMIN_EMAIL}
-function configured(){return !!window.supabase&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>30&&!SUPABASE_ANON_KEY.includes("COLE_AQUI")}
-function category(c){return {robux:"ROBUX",blox:"BLOX FRUITS",acessorios:"ACESSÓRIOS"}[c]||c}
+function notify(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3000)}
+function admin(){return !!user&&user.email?.toLowerCase()===ADMIN_EMAIL}
+function category(c){return {robux:"GIFT CARDS OFICIAIS",blox:"BLOX FRUITS",acessorios:"ACESSÓRIOS"}[c]||c}
+function setupNotice(){ $("products").innerHTML='<div class="empty"><b>Conectando à Blox STORE...</b><br>Se esta mensagem continuar, confira a configuração do Firebase.</div>'; }
 async function init(){
- if(!configured()){
-  renderSetupNotice();
-  $("accountBtn")?.setAttribute("disabled","disabled");
-  return;
- }
  try{
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  user=data.session?.user||null;
-  db.auth.onAuthStateChange((event,session)=>{
-   user=session?.user||null;
-   setTimeout(()=>refreshUI(),0);
-  });
+  app=firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();storage=firebase.storage();
+  auth.onAuthStateChanged(async current=>{user=current;await refreshUI();});
   await loadProducts();
-  await refreshUI();
- }catch(err){
-  console.error("Falha ao iniciar Supabase:",err);
-  notify("Falha na conexão da loja. Confira URL e chave do Supabase.");
-  $("products").innerHTML='<div class="empty">Não foi possível conectar ao banco. Confira a configuração do Supabase e tente recarregar.</div>';
- }
-}
-function renderSetupNotice(){
- $("products").innerHTML='<div class="empty"><b>Loja ainda não conectada.</b><br>O login e o catálogo online precisam da URL do projeto e da chave anon/public do Supabase. Abra o README no GitHub e complete a configuração. Não use chave service_role.</div>';
+ }catch(err){console.error(err);notify("Erro ao iniciar Firebase: "+err.message);$("products").innerHTML='<div class="empty">Não foi possível conectar ao Firebase. Confira se Authentication, Firestore e Storage estão ativados.</div>';}
 }
 async function loadProducts(){
  if(!db)return;
- const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
- if(error){notify("Não foi possível carregar os produtos.");console.error(error);return}
- products=data||[];renderProducts();if(admin())renderAdmin();
+ try{
+  const snap=await db.collection("products").where("active","==",true).get();
+  products=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  renderProducts();if(admin())await renderAdmin();
+ }catch(err){console.error(err);$("products").innerHTML='<div class="empty">Não foi possível carregar o catálogo. Verifique as regras do Firestore.</div>';notify("Erro ao carregar produtos: "+err.message);}
 }
 function renderProducts(){
  const q=$("search").value.toLowerCase();
  const list=products.filter(p=>(filter==="all"||p.category===filter)&&((p.name+" "+p.description).toLowerCase().includes(q)));
- $("products").innerHTML=list.length?list.map(p=>'<article class="product"><div class="product-photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<div class="photo-placeholder"></div>')+'</div><div class="product-body"><div class="product-type">'+category(p.category)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><div class="price">'+money(p.price)+'</div><button class="btn" onclick="addCart(\''+p.id+'\')">ADICIONAR AO CARRINHO</button></div></article>').join(""):'<div class="empty">Nenhum produto nesta categoria.</div>';
+ $("products").innerHTML=list.length?list.map(p=>'<article class="product"><div class="product-photo">'+(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'">':'<div class="photo-placeholder"></div>')+'</div><div class="product-body"><div class="product-type">'+category(p.category)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><div class="price">'+money(p.price)+'</div><button class="btn" onclick="addCart(\''+p.id+'\')">ADICIONAR AO CARRINHO</button></div></article>').join(""):'<div class="empty">Nenhum produto nesta categoria.</div>';
 }
 function setFilter(v,b){filter=v;document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts()}
 function addCart(id){const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);old?old.qty++:cart.push({...p,qty:1});updateCart();notify("Adicionado ao carrinho.")}
 function updateCart(){
  $("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
  $("cartTotal").textContent=money(cart.reduce((s,p)=>s+Number(p.price)*p.qty,0));
- $("cartItems").innerHTML=cart.length?cart.map(p=>'<div class="cart-row">'+(p.image_url?'<img src="'+esc(p.image_url)+'">':'<div class="photo-placeholder" style="width:50px;height:50px"></div>')+'<div class="grow"><b>'+esc(p.name)+'</b><small>'+money(p.price*p.qty)+'</small><div class="qty"><button onclick="qty(\''+p.id+'\',-1)">−</button>'+p.qty+'<button onclick="qty(\''+p.id+'\',1)">+</button></div></div></div>').join(""):'<div class="empty">Seu carrinho está vazio.</div>';
+ $("cartItems").innerHTML=cart.length?cart.map(p=>'<div class="cart-row">'+(p.imageUrl?'<img src="'+esc(p.imageUrl)+'">':'<div class="photo-placeholder" style="width:50px;height:50px"></div>')+'<div class="grow"><b>'+esc(p.name)+'</b><small>'+money(p.price*p.qty)+'</small><div class="qty"><button onclick="qty(\''+p.id+'\',-1)">−</button>'+p.qty+'<button onclick="qty(\''+p.id+'\',1)">+</button></div></div></div>').join(""):'<div class="empty">Seu carrinho está vazio.</div>';
 }
 function qty(id,n){const p=cart.find(x=>x.id===id);if(!p)return;p.qty+=n;if(p.qty<1)cart=cart.filter(x=>x.id!==id);updateCart()}
 function openCart(){$("cartPanel").classList.add("open");$("overlay").classList.add("show")}
@@ -132,100 +123,69 @@ function openAuth(mode){$("authModal").classList.remove("hidden");authMode(mode)
 function closeAuth(){$("authModal").classList.add("hidden")}
 function authMode(mode){const reg=mode==="register";$("authTitle").textContent=reg?"Criar sua conta":"Entrar na Blox STORE";$("nameField").classList.toggle("hidden",!reg);$("authName").required=reg;$("authSubmit").textContent=reg?"CRIAR CONTA":"ENTRAR";$("tabLogin").classList.toggle("active",!reg);$("tabRegister").classList.toggle("active",reg);$("authForm").dataset.mode=mode}
 $("authForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!db){notify("A loja ainda não foi conectada ao Supabase.");return}
- const submit=$("authSubmit");
- const email=$("authEmail").value.trim().toLowerCase();
- const password=$("authPassword").value;
- const isRegister=e.currentTarget.dataset.mode==="register";
+ e.preventDefault();if(!auth)return notify("Firebase ainda está iniciando.");
+ const submit=$("authSubmit"),email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value,isRegister=e.currentTarget.dataset.mode==="register";
  submit.disabled=true;submit.textContent=isRegister?"CRIANDO CONTA...":"ENTRANDO...";
  try{
-  let result;
-  if(isRegister){
-   result=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()},emailRedirectTo:location.href}});
-  }else{
-   result=await db.auth.signInWithPassword({email,password});
-  }
-  if(result.error)throw result.error;
-  if(isRegister&&!result.data.session){
-   closeAuth();
-   notify("Conta criada! Confira seu e-mail e confirme o cadastro antes de entrar.");
-   return;
-  }
-  if(!result.data.session){
-   notify("Não foi possível iniciar a sessão. Confirme seu e-mail e tente novamente.");
-   return;
-  }
-  user=result.data.session.user;
+  if(isRegister){const cred=await auth.createUserWithEmailAndPassword(email,password);const name=$("authName").value.trim();if(name)await cred.user.updateProfile({displayName:name});await cred.user.sendEmailVerification();notify("Conta criada! Confira seu e-mail para verificar o endereço.");}
+  else{await auth.signInWithEmailAndPassword(email,password);notify("Login realizado!");}
   closeAuth();
-  await refreshUI();
-  notify(isRegister?"Conta criada com sucesso!":"Login realizado com sucesso!");
- }catch(err){
-  console.error("Erro de autenticação:",err);
-  const msg=err.message||"Erro inesperado.";
-  notify(msg.toLowerCase().includes("invalid login")?"E-mail ou senha incorretos.":msg);
- }finally{
-  submit.disabled=false;
-  submit.textContent=isRegister?"CRIAR CONTA":"ENTRAR";
- }
+ }catch(err){console.error(err);const messages={"auth/email-already-in-use":"Este e-mail já possui cadastro.","auth/invalid-email":"E-mail inválido.","auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.","auth/user-not-found":"Conta não encontrada.","auth/wrong-password":"Senha incorreta.","auth/invalid-credential":"E-mail ou senha incorretos.","auth/too-many-requests":"Muitas tentativas. Aguarde e tente novamente."};notify(messages[err.code]||err.message||"Não foi possível autenticar.");}
+ finally{submit.disabled=false;submit.textContent=isRegister?"CRIAR CONTA":"ENTRAR";}
 });
-async function logout(){try{if(db){const {error}=await db.auth.signOut();if(error)throw error}user=null;await refreshUI();notify("Você saiu da conta.")}catch(err){notify(err.message||"Não foi possível sair.")}}
+async function logout(){try{await auth.signOut();notify("Você saiu da conta.");}catch(err){notify(err.message)}}
 function toggleMenu(open){$("sideDrawer").classList.toggle("open",open);$("drawerShade").classList.toggle("open",open);document.body.style.overflow=open?"hidden":""}
 function goToSection(id){toggleMenu(false);$(id).classList.remove("hidden");setTimeout(()=>$(id).scrollIntoView({behavior:"smooth"}),80)}
 function goToAccount(){toggleMenu(false);if(!user){openAuth("login");return}goToSection("accountSection");loadAccount()}
 function accountAction(){goToAccount()}
 async function refreshUI(){
- $("drawerUserTitle").textContent=user?(user.user_metadata?.full_name||"Minha conta"):"Bem-vindo à Blox STORE";
+ $("drawerUserTitle").textContent=user?(user.displayName||"Minha conta"):"Bem-vindo à Blox STORE";
  $("drawerUserEmail").textContent=user?user.email:"Entre para acessar sua conta";
  $("drawerLogin").classList.toggle("hidden",!!user);$("drawerLogout").classList.toggle("hidden",!user);$("drawerAdminLink").classList.toggle("hidden",!admin());
- $("accountSection").classList.toggle("hidden",!user);
- $("adminSection").classList.toggle("hidden",!admin());
- if(user)loadAccount();if(admin())renderAdmin();
+ $("accountSection").classList.toggle("hidden",!user);$("adminSection").classList.toggle("hidden",!admin());
+ if(user)await loadAccount();if(admin())await renderAdmin();
 }
 async function loadAccount(){
  if(!user||!db)return;
- $("profileInfo").innerHTML="<b>"+esc(user.user_metadata?.full_name||"Cliente")+"</b><p style='color:#aaa;margin-top:8px'>"+esc(user.email)+"</p>";
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
- if(error){$("myOrders").textContent="Não foi possível carregar pedidos.";return}
- const mine=(data||[]).filter(o=>o.user_id===user.id);
- $("myOrders").innerHTML=mine.length?mine.map(o=>'<div class="profile"><b>Pedido #'+esc(o.id.slice(0,8))+'</b><p style="color:#aaa;margin:8px 0">'+new Date(o.created_at).toLocaleString("pt-BR")+'</p><p>'+money(o.total)+' — '+esc(o.status)+'</p></div>').join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
+ $("profileInfo").innerHTML="<b>"+esc(user.displayName||"Cliente")+"</b><p style='color:#aaa;margin-top:8px'>"+esc(user.email)+"</p>";
+ try{const snap=await db.collection("orders").where("userId","==",user.uid).get();const mine=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("myOrders").innerHTML=mine.length?mine.map(o=>'<div class="profile"><b>Pedido #'+esc(o.id.slice(0,8))+'</b><p style="color:#aaa;margin:8px 0">'+(o.createdAt?.toDate?o.createdAt.toDate().toLocaleString("pt-BR"):"")+'</p><p>'+money(o.total)+' — '+esc(o.status)+'</p></div>').join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
+ }catch(err){$("myOrders").textContent="Não foi possível carregar pedidos: "+err.message;}
 }
 async function checkout(){
  if(!cart.length)return notify("Seu carrinho está vazio.");
- if(!user){closeCart();openAuth("login");return notify("Entre ou crie sua conta antes de continuar.")}
- const items=cart.map(p=>({product_id:p.id,name:p.name,price:Number(p.price),quantity:p.qty}));
- const total=items.reduce((s,p)=>s+p.price*p.quantity,0);
- const {error}=await db.from("orders").insert({user_id:user.id,items,total,status:"Recebido"});
- if(error)return notify("Não foi possível registrar o pedido: "+error.message);
- cart=[];updateCart();closeCart();await loadAccount();if(admin())renderAdmin();notify("Pedido registrado com sucesso.");
+ if(!user){closeCart();openAuth("login");return notify("Entre ou crie sua conta antes de continuar.");}
+ try{
+  const items=cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),total=items.reduce((s,p)=>s+p.price*p.quantity,0);
+  await db.collection("orders").add({userId:user.uid,items,total,status:"Recebido",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  cart=[];updateCart();closeCart();await loadAccount();if(admin())await renderAdmin();notify("Pedido registrado. O pagamento ainda não está integrado.");
+ }catch(err){notify("Não foi possível registrar o pedido: "+err.message);}
 }
 async function uploadImage(file){
  if(!file)return null;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw Error("Use JPG, PNG ou WEBP de até 5 MB.");
- const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
- const {error}=await db.storage.from("product-images").upload(path,file,{upsert:false});
- if(error)throw error;
- const {data}=db.storage.from("product-images").getPublicUrl(path);
- return data.publicUrl;
+ const path="products/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+ const ref=storage.ref(path);await ref.put(file,{contentType:file.type});return await ref.getDownloadURL();
 }
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!admin())return notify("Acesso negado.");
  try{
-  const payload={name:$("pName").value.trim(),price:Number($("pPrice").value),category:$("pCategory").value,description:$("pDescription").value.trim(),active:true};
-  const file=$("pImage").files[0];if(file)payload.image_url=await uploadImage(file);
-  if(editing){const {error}=await db.from("products").update(payload).eq("id",editing);if(error)throw error}
-  else{const {error}=await db.from("products").insert(payload);if(error)throw error}
-  resetForm();await loadProducts();renderAdmin();notify("Produto salvo no catálogo online.");
- }catch(err){notify(err.message||"Erro ao salvar produto.")}
+  const payload={name:$("pName").value.trim(),price:Number($("pPrice").value),category:$("pCategory").value,description:$("pDescription").value.trim(),active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const file=$("pImage").files[0];if(file)payload.imageUrl=await uploadImage(file);
+  if(editing)await db.collection("products").doc(editing).update(payload);
+  else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("products").add(payload);}
+  resetForm();await loadProducts();await renderAdmin();notify("Produto salvo no catálogo.");
+ }catch(err){console.error(err);notify("Erro ao salvar: "+err.message);}
 });
 function resetForm(){editing=null;$("productForm").reset();$("formTitle").textContent="Adicionar produto";$("cancelEdit").classList.add("hidden")}
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editing=id;$("pName").value=p.name;$("pPrice").value=p.price;$("pCategory").value=p.category;$("pDescription").value=p.description;$("formTitle").textContent="Editar produto";$("cancelEdit").classList.remove("hidden");$("adminSection").scrollIntoView({behavior:"smooth"})}
-async function deleteProduct(id){if(!admin()||!confirm("Excluir este produto?"))return;const {error}=await db.from("products").update({active:false}).eq("id",id);if(error)return notify(error.message);await loadProducts();renderAdmin();notify("Produto removido do catálogo.")}
+async function deleteProduct(id){if(!admin()||!confirm("Excluir este produto?"))return;try{await db.collection("products").doc(id).update({active:false});await loadProducts();await renderAdmin();notify("Produto removido.");}catch(err){notify(err.message)}}
 async function renderAdmin(){
  if(!admin()||!db)return;
  $("adminProducts").innerHTML=products.length?products.map(p=>'<div class="admin-list-row"><div><b>'+esc(p.name)+'</b><br><small>'+money(p.price)+' · '+category(p.category)+'</small></div><div><button class="btn ghost small" onclick="editProduct(\''+p.id+'\')">Editar</button> <button class="btn red small" onclick="deleteProduct(\''+p.id+'\')">Excluir</button></div></div>').join(""):'<p class="empty">Nenhum produto cadastrado.</p>';
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
- $("adminOrders").innerHTML=error?'<p>Erro ao carregar pedidos.</p>':(data||[]).map(o=>'<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+new Date(o.created_at).toLocaleString("pt-BR")+' · '+esc(o.status)+'</small></div><b>'+money(o.total)+'</b></div>').join("")||'<p class="empty">Nenhum pedido recebido.</p>';
+ try{const snap=await db.collection("orders").get();const data=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("adminOrders").innerHTML=data.map(o=>'<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+esc(o.userId)+' · '+esc(o.status)+'</small></div><b>'+money(o.total)+'</b></div>').join("")||'<p class="empty">Nenhum pedido recebido.</p>';
+ }catch(err){$("adminOrders").innerHTML='<p>Erro ao carregar pedidos: '+esc(err.message)+'</p>';}
 }
 init();
 </script>
