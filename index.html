@@ -29,15 +29,6 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
 @media(max-width:950px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-orb{right:7%;opacity:.35}}
 @media(max-width:620px){header{height:65px;padding:0 4%}nav{display:none}.logo{font-size:21px}.actions .btn{padding:10px;font-size:11px}.hero{padding:65px 6%;min-height:390px}.hero-orb{width:130px;height:130px;right:-15px}.trust{grid-template-columns:1fr;gap:17px}.trust div{text-align:left}section{padding:42px 5%}.products{gap:11px}.product-photo{height:135px}.product-body{padding:11px}.product h3{font-size:14px}.product p{font-size:11px}.price{font-size:18px}.promo{margin:0 5%;padding:24px}.grid2{grid-template-columns:1fr}}
 
-/* Bloxia assistant */
-.bloxia-launch{position:fixed;right:22px;bottom:22px;z-index:9998;width:62px;height:62px;border:2px solid #a855f7;border-radius:50%;background:radial-gradient(circle at 30% 25%,#a855f7,#37105d 72%);color:#fff;box-shadow:0 8px 30px #8b2be866;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
-.bloxia-launch img{width:100%;height:100%;object-fit:cover}.bloxia-launch span{font-size:25px;font-weight:800}
-.bloxia-panel{position:fixed;z-index:9999;right:22px;bottom:96px;width:min(380px,calc(100vw - 28px));height:min(570px,calc(100vh - 125px));background:#130d1d;border:1px solid #63368a;border-radius:18px;box-shadow:0 18px 60px #000b;display:none;flex-direction:column;overflow:hidden;color:#fff}
-.bloxia-panel.open{display:flex}.bloxia-head{padding:14px 16px;background:linear-gradient(110deg,#31104e,#171020);display:flex;align-items:center;gap:11px;border-bottom:1px solid #49305d}
-.bloxia-avatar{width:42px;height:42px;border-radius:50%;background:#7c3aed;display:grid;place-items:center;font-weight:900;font-size:19px}.bloxia-head strong{display:block}.bloxia-head small{color:#c6b2d8}.bloxia-close{margin-left:auto;background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}
-.bloxia-messages{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.bloxia-msg{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:14px;background:#2b2038;line-height:1.45;font-size:14px}.bloxia-msg.user{align-self:flex-end;background:#6331a0}.bloxia-msg.bot{align-self:flex-start}.bloxia-typing{color:#bda6d2;font-size:12px;padding:0 14px 8px}
-.bloxia-compose{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid #49305d}.bloxia-compose textarea{flex:1;min-width:0;min-height:44px;max-height:110px;resize:vertical;border:1px solid #59416e;border-radius:12px;background:#0c0911;color:#fff;padding:11px;font:inherit;font-size:14px}.bloxia-compose button{width:48px;min-width:48px;height:44px;border:0;border-radius:12px;background:#8b42cb;color:white;font-weight:700;cursor:pointer}.bloxia-compose button:disabled{opacity:.5;cursor:wait}
-@media(max-width:480px){.bloxia-launch{right:14px;bottom:14px}.bloxia-panel{right:10px;bottom:84px;width:calc(100vw - 20px);height:min(590px,calc(100vh - 100px))}}
 </style>
 </head>
 <body>
@@ -75,14 +66,7 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
  </div></aside>
 <div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. Este registro não confirma pagamento. Nenhuma cobrança é realizada nesta etapa.</p></aside>
 <div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na Blox STORE</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Firebase. Você receberá um e-mail para verificar seu endereço.</p></div></div>
-<div class="modal-bg hidden" id="pixModal"><div class="modal" style="max-width:440px;text-align:center"><button class="close" onclick="closePix()">×</button><h2>Pagamento via Pix</h2><p class="modal-note">Pedido <b id="pixOrderId"></b></p><div class="total"><span>Total do pedido</span><b id="pixAmount">R$ 0,00</b></div><div id="pixQr" style="background:#fff;padding:14px;border-radius:12px;display:inline-flex;justify-content:center;margin:12px auto;min-width:230px;min-height:230px;align-items:center"><span style="color:#333">Gerando QR Code...</span></div><label class="field" style="text-align:left"><span>Pix copia e cola</span><textarea id="pixPayload" readonly rows="4" style="width:100%;resize:vertical"></textarea></label><button class="btn" style="width:100%" onclick="copyPix()">COPIAR CÓDIGO PIX</button><p class="modal-note">Após pagar, aguarde a conferência manual. O chat será liberado quando a loja confirmar o recebimento.</p><button class="btn ghost" style="width:100%" onclick="closePix()">Fechar</button></div></div><div class="modal-bg hidden" id="chatModal"><div class="modal chat-modal"><button class="close" onclick="closeOrderChat()">×</button><h2 id="chatTitle">Chat do pedido</h2><p class="modal-note">Conversa privada deste pedido.</p><div class="chat-log" id="chatLog"><p class="empty">Carregando mensagens...</p></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="2" maxlength="1500" required placeholder="Escreva sua mensagem..."></textarea><button class="btn" type="submit">Enviar</button></form><p class="modal-note">Não envie senhas pessoais, códigos de verificação ou dados bancários pelo chat.</p></div></div><button class="bloxia-launch" id="bloxiaLaunch" aria-label="Abrir Bloxia"><span>B</span></button>
-<section class="bloxia-panel" id="bloxiaWidget" aria-label="Assistente Bloxia">
- <header class="bloxia-head"><div class="bloxia-avatar">B</div><div><strong>Bloxia</strong><small>Assistente virtual da Blox STORE</small></div><button class="bloxia-close" id="bloxiaClose" aria-label="Fechar">×</button></header>
- <div class="bloxia-messages" id="bloxiaMessages"><div class="bloxia-msg bot">Oi! Eu sou a Bloxia. ✨ Pode perguntar sobre produtos, compras, pedidos ou qualquer dúvida da loja. Como posso ajudar?</div></div>
- <div class="bloxia-typing" id="bloxiaTyping" hidden>A Bloxia está pensando...</div>
- <form class="bloxia-compose" id="bloxiaForm"><textarea id="bloxiaInput" rows="1" maxlength="1200" placeholder="Escreva sua dúvida..." required></textarea><button id="bloxiaSend" type="submit">➤</button></form>
-</section>
-<div class="toast" id="toast"></div>
+<div class="modal-bg hidden" id="pixModal"><div class="modal" style="max-width:440px;text-align:center"><button class="close" onclick="closePix()">×</button><h2>Pagamento via Pix</h2><p class="modal-note">Pedido <b id="pixOrderId"></b></p><div class="total"><span>Total do pedido</span><b id="pixAmount">R$ 0,00</b></div><div id="pixQr" style="background:#fff;padding:14px;border-radius:12px;display:inline-flex;justify-content:center;margin:12px auto;min-width:230px;min-height:230px;align-items:center"><span style="color:#333">Gerando QR Code...</span></div><label class="field" style="text-align:left"><span>Pix copia e cola</span><textarea id="pixPayload" readonly rows="4" style="width:100%;resize:vertical"></textarea></label><button class="btn" style="width:100%" onclick="copyPix()">COPIAR CÓDIGO PIX</button><p class="modal-note">Após pagar, aguarde a conferência manual. O chat será liberado quando a loja confirmar o recebimento.</p><button class="btn ghost" style="width:100%" onclick="closePix()">Fechar</button></div></div><div class="modal-bg hidden" id="chatModal"><div class="modal chat-modal"><button class="close" onclick="closeOrderChat()">×</button><h2 id="chatTitle">Chat do pedido</h2><p class="modal-note">Conversa privada deste pedido.</p><div class="chat-log" id="chatLog"><p class="empty">Carregando mensagens...</p></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="2" maxlength="1500" required placeholder="Escreva sua mensagem..."></textarea><button class="btn" type="submit">Enviar</button></form><p class="modal-note">Não envie senhas pessoais, códigos de verificação ou dados bancários pelo chat.</p></div></div><div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -306,49 +290,6 @@ async function renderAdmin(){
 init();
 </script>
 
-<script>
-(function(){
- const launch=document.getElementById("bloxiaLaunch");
- const panel=document.getElementById("bloxiaWidget");
- const close=document.getElementById("bloxiaClose");
- if(!launch||!panel||!close)return;
- launch.addEventListener("click",function(){panel.classList.toggle("open");});
- close.addEventListener("click",function(){panel.classList.remove("open");});
-})();
-</script>
-<script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-ai.js";
-const bloxiaConfig={
- apiKey:"AIzaSyDFbA8dZbddSQ4NeP0DdD_NEx84XmDq2Iw",
- authDomain:"blox-store-9371b.firebaseapp.com",
- projectId:"blox-store-9371b",
- storageBucket:"blox-store-9371b.firebasestorage.app",
- messagingSenderId:"109821990054",
- appId:"1:109821990054:web:00fb9a9e1d14584a155067"
-};
-const bloxiaApp=getApps().length?getApps()[0]:initializeApp(bloxiaConfig);
-let bloxiaModel=null,bloxiaHistory=[];
-const panel=document.getElementById("bloxiaWidget"),messages=document.getElementById("bloxiaMessages"),input=document.getElementById("bloxiaInput"),send=document.getElementById("bloxiaSend"),typing=document.getElementById("bloxiaTyping");
 
-function addBloxiaMessage(text,role){const el=document.createElement("div");el.className="bloxia-msg "+role;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-try{
- const ai=getAI(bloxiaApp,{backend:new GoogleAIBackend()});
- bloxiaModel=getGenerativeModel(ai,{model:"gemini-2.5-flash",systemInstruction:"Você é Bloxia, assistente simpática, natural e prestativa da Blox STORE. Converse em português brasileiro, de forma humana, clara e sem respostas engessadas. Entenda perguntas abertas e responda com suas próprias palavras. Ajude com dúvidas sobre navegação, produtos, compras, pagamentos e pedidos. Não invente estoque, preços, status de pedidos, confirmação de Pix ou políticas que não foram informadas. Explique que pagamentos Pix são conferidos manualmente pela loja e que o chat do pedido é liberado após a confirmação do vendedor. Nunca peça senha de conta, códigos de autenticação, CPF completo ou dados bancários. Não prometa recuperar contas nem garantir segurança de compra ou transferência de contas de jogos. Se não souber algo específico da loja, diga com honestidade que o vendedor precisa confirmar."});
-}catch(err){console.error("Bloxia AI init:",err);}
-document.getElementById("bloxiaForm").addEventListener("submit",async e=>{
- e.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
- addBloxiaMessage(question,"user");input.value="";send.disabled=true;typing.hidden=false;
- try{
-  if(!bloxiaModel)throw new Error("A inteligência artificial ainda não está ativada no Firebase.");
-  const history=bloxiaHistory.slice(-10).map(m=>({role:m.role,parts:[{text:m.text}]}));
-  const chat=bloxiaModel.startChat({history});
-  const result=await chat.sendMessage(question);
-  const answer=result.response.text()||"Não consegui formular uma resposta agora. Pode tentar de novo?";
-  bloxiaHistory.push({role:"user",text:question},{role:"model",text:answer});
-  addBloxiaMessage(answer,"bot");
- }catch(err){console.error("Bloxia:",err);addBloxiaMessage("Ainda não consegui me conectar à minha inteligência artificial. O administrador precisa ativar o Firebase AI Logic no projeto. Tente novamente daqui a pouco.","bot");}
- finally{typing.hidden=true;send.disabled=false;input.focus();}
-});
-</script>
+
 </body></html>
