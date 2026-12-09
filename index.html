@@ -1,507 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEONX STORE</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEONX STORE — Gaming Shop</title>
+<meta name="theme-color" content="#090812">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#090910;--panel:#141420;--purple:#914bff;--pink:#bd43dc;--muted:#aaa5bc}
-body{background:var(--bg);color:white;font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{height:72px;background:#10101a;border-bottom:1px solid #29233b;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:10}
-.logo{font-size:26px;font-weight:900;letter-spacing:1px}
-.logo span{color:#a56bff}
-nav{display:flex;gap:22px}
-nav a{color:#ddd;text-decoration:none;font-size:14px}
-nav a:hover{color:#b98aff}
-.header-actions{display:flex;gap:9px;align-items:center}
-.btn{padding:12px 17px;border:0;border-radius:8px;background:linear-gradient(100deg,#7138d7,#b83acb);color:white;font-weight:bold}
-.btn:hover{filter:brightness(1.15)}
-.secondary{background:#252136;border:1px solid #493665}
-.danger{background:#762d46}
-.hero{padding:85px 8%;background:radial-gradient(ellipse at 80% 50%,#6c32a855,transparent 55%),linear-gradient(110deg,#11111e,#1b0c2b);min-height:390px}
-.hero small{color:#bd95ff;letter-spacing:2px}
-.hero h1{font-size:clamp(40px,7vw,70px);max-width:650px;margin:20px 0}
-.hero h1 span{color:#a979ff}
-.hero p{color:#c2bdd0;max-width:510px;line-height:1.7;margin-bottom:25px}
-section{padding:50px 7%}
-.heading{margin-bottom:25px}
-.heading h2{font-size:28px}
-.heading p{color:var(--muted);font-size:13px;margin-top:8px}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}
-.filter{padding:10px 17px;border-radius:25px;background:#171522;border:1px solid #363047;color:#ddd}
-.filter.active{background:#753bc1;border-color:#a978ff}
-.search{background:#151521;color:white;border:1px solid #363047;padding:13px;border-radius:9px;width:100%;max-width:320px}
-.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
-.product{background:var(--panel);border:1px solid #30283e;border-radius:13px;overflow:hidden;transition:.2s}
-.product:hover{transform:translateY(-5px);border-color:#9654e8}
-.product-image{height:180px;background:#1b1828;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.product-image img{width:100%;height:100%;object-fit:cover}
-.product-image .placeholder{font-size:60px}
-.product-info{padding:16px}
-.product-info small{color:#b58aff;font-size:10px;letter-spacing:1px}
-.product-info h3{font-size:16px;margin:10px 0}
-.product-info p{color:#aaa5b9;font-size:12px;line-height:1.5;min-height:36px}
-.price{font-size:22px;font-weight:bold;margin:13px 0}
-.product-info button{width:100%;margin-top:5px}
-.promo{margin:0 7%;padding:32px;border-radius:14px;background:linear-gradient(100deg,#32144f,#1c122b);border:1px solid #684098}
-.promo h2{margin-bottom:10px}
-.promo p{color:#c7b9d7;line-height:1.6}
-footer{text-align:center;padding:40px;background:#101019;margin-top:60px;border-top:1px solid #29233b}
-footer p{color:#999;margin-top:10px;font-size:12px}
-.hidden{display:none!important}
-.modal-bg{position:fixed;inset:0;background:#000c;z-index:30;display:flex;align-items:center;justify-content:center;padding:15px}
-.modal{background:#171522;border:1px solid #49365f;border-radius:15px;width:100%;max-width:440px;padding:25px;max-height:90vh;overflow:auto}
-.modal h2{margin-bottom:20px}
-.modal input,.modal textarea,.modal select{width:100%;background:#0d0c15;border:1px solid #41364e;color:white;padding:13px;border-radius:8px;margin:7px 0 14px}
-.modal label{font-size:12px;color:#c5bbd3}
-.modal .btn{width:100%;margin-top:8px}
-.modal .close{float:right;background:none;border:0;color:white;font-size:24px}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tabs button{flex:1}
-#cartPanel{position:fixed;right:-430px;top:0;width:min(400px,100%);height:100%;background:#141420;z-index:25;padding:25px;transition:.3s;overflow:auto;border-left:1px solid #49365f}
-#cartPanel.open{right:0}
-.cart-item{padding:15px 0;border-bottom:1px solid #363047;display:flex;gap:12px;align-items:center}
-.cart-item img{width:55px;height:55px;object-fit:cover;border-radius:7px}
-.cart-item div{flex:1}
-.cart-item small{color:#b78aff}
-.cart-item button{padding:5px 9px;background:#342344;color:white;border:0;border-radius:5px;margin:4px}
-.cart-total{display:flex;justify-content:space-between;font-weight:bold;font-size:20px;margin:25px 0}
-.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:20}
-.overlay.show{display:block}
-.admin-box{background:#171522;border:1px solid #49365f;border-radius:13px;padding:22px;margin-bottom:25px}
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.admin-box input,.admin-box textarea,.admin-box select{width:100%;padding:12px;background:#0c0b13;color:white;border:1px solid #393147;border-radius:8px;margin:7px 0 13px}
-.admin-box label{font-size:12px;color:#bbb}
-.admin-box h3{margin-bottom:15px}
-.admin-product{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #343044;gap:10px}
-.admin-product button{padding:8px;margin:2px}
-.account-card{background:#171522;border:1px solid #443455;padding:20px;border-radius:12px;margin-bottom:15px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,100px);background:#282038;border:1px solid #8955c7;padding:14px 20px;border-radius:8px;z-index:60;transition:.3s}
-.toast.show{transform:translate(-50%,0)}
-.empty{text-align:center;color:#aaa;padding:30px}
-@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){
- header{padding:0 4%;height:65px}
- nav{display:none}
- .logo{font-size:21px}
- .header-actions{gap:5px}
- .header-actions .btn{padding:10px;font-size:11px}
- .hero{padding:65px 6%}
- section{padding:40px 5%}
- .products{gap:10px}
- .product-image{height:130px}
- .product-info{padding:11px}
- .product-info h3{font-size:14px}
- .price{font-size:18px}
- .admin-grid{grid-template-columns:1fr}
- .promo{margin:0 5%;padding:23px}
-}
+:root{--bg:#090812;--panel:#141120;--panel2:#1b1629;--line:#302342;--purple:#9b5cff;--pink:#d34be7;--muted:#aaa1bb;--white:#f8f5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+header{height:74px;position:sticky;top:0;z-index:10;background:#0d0b16ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6%}
+.logo{font-size:25px;font-weight:950;letter-spacing:1.4px}.logo span{color:var(--purple)}nav{display:flex;gap:26px;color:#d6cde3;font-size:14px}nav a:hover{color:#c39aff}.actions{display:flex;gap:9px;align-items:center}
+.btn{border:0;border-radius:9px;padding:12px 17px;color:white;font-weight:750;background:linear-gradient(110deg,#7138cf,#b83ecb);box-shadow:0 5px 20px #7839ca26}.btn:hover{filter:brightness(1.13)}.btn.ghost{background:#211a30;border:1px solid #4b3768;box-shadow:none}.btn.small{padding:8px 11px;font-size:12px}.btn.red{background:#6c2945}
+.hero{min-height:440px;padding:82px 8%;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 83% 50%,#813bd34c,transparent 42%),linear-gradient(115deg,#11101c,#1c0e2b)}
+.hero:after{content:"";position:absolute;width:370px;height:370px;border:1px solid #9b5cff38;border-radius:50%;right:10%;top:35px;box-shadow:0 0 0 35px #9b5cff09,0 0 0 75px #9b5cff07}
+.hero-content{position:relative;z-index:1;max-width:680px}.eyebrow{color:#c19aff;letter-spacing:3px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(42px,7vw,76px);line-height:.99;margin:20px 0}.hero h1 span{color:#b17aff;text-shadow:0 0 30px #9b5cff66}.hero p{color:#c3bacf;line-height:1.8;max-width:520px;margin-bottom:27px}
+.hero-orb{position:absolute;right:16%;top:50%;transform:translateY(-50%);width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2caff,#9c54f1 35%,#4a1c80 68%,#180e27);box-shadow:0 0 75px #9d4dff8c, inset -20px -25px 40px #160c29;opacity:.8}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding:23px 7%;background:#100e19;border-block:1px solid #292037}.trust div{text-align:center;color:#d6cde2;font-size:13px}.trust b{display:block;color:white;margin-bottom:5px}
+section{padding:58px 7%}.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}.section-head h2{font-size:29px;margin:0}.section-head p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.search{background:#15111f;border:1px solid var(--line);border-radius:9px;padding:13px 15px;color:white;width:min(100%,290px);outline:none}.search:focus,input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 25px}.filter{border:1px solid #3b2d50;border-radius:25px;padding:10px 17px;color:#d6cde2;background:#171321}.filter.active,.filter:hover{background:#6734a6;border-color:#a56cff;color:white}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}.product{background:var(--panel);border:1px solid #2e243e;border-radius:14px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-5px);border-color:#9256d8;box-shadow:0 12px 35px #0005}.product-photo{height:190px;background:radial-gradient(circle at 50% 40%,#7540a94a,transparent 58%),linear-gradient(145deg,#211831,#12101b);display:flex;align-items:center;justify-content:center;overflow:hidden}.product-photo img{width:100%;height:100%;object-fit:cover}.photo-placeholder{width:80px;height:80px;border-radius:22px;border:1px solid #9e6ae8;background:linear-gradient(145deg,#a56aff,#44206d);box-shadow:0 0 40px #8b4cd966;transform:rotate(-12deg)}.product-body{padding:16px}.product-type{color:#bd91ff;font-size:10px;font-weight:800;letter-spacing:1.5px}.product h3{font-size:16px;margin:9px 0}.product p{font-size:12px;color:var(--muted);line-height:1.55;min-height:38px}.price{font-size:22px;font-weight:900;margin:14px 0}.product .btn{width:100%}.empty{padding:40px;text-align:center;color:var(--muted);grid-column:1/-1}
+.promo{margin:0 7%;padding:36px;border:1px solid #68439a;border-radius:16px;background:radial-gradient(circle at 85% 20%,#9a4be444,transparent 38%),linear-gradient(110deg,#32184f,#171020)}.promo h2{margin:0 0 9px}.promo p{color:#d0c1df;line-height:1.7;margin:0}
+footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;border-top:1px solid var(--line)}footer p{color:#8f879c;font-size:12px;margin:10px 0}
+.hidden{display:none!important}.modal-bg{position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}.modal{width:min(450px,100%);max-height:92vh;overflow:auto;background:#171321;border:1px solid #594071;border-radius:16px;padding:25px;box-shadow:0 20px 80px #0009}.modal h2{margin:0 0 20px}.close{float:right;background:none;border:0;color:white;font-size:25px}.field{display:block;margin:12px 0}.field span{display:block;color:#c8bdd7;font-size:12px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #40334f;border-radius:8px;background:#0d0b14;color:white;padding:13px}.modal .btn{width:100%;margin-top:8px}.modal-note{font-size:11px;color:#a59bb2;line-height:1.6;margin-top:13px}
+#cartPanel{position:fixed;z-index:31;right:-440px;top:0;width:min(410px,100%);height:100%;overflow:auto;background:#15111f;border-left:1px solid #49345e;padding:24px;transition:.25s}#cartPanel.open{right:0}.overlay{position:fixed;inset:0;z-index:30;background:#000a;display:none}.overlay.show{display:block}.cart-row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #342942;align-items:center}.cart-row img{width:55px;height:55px;object-fit:cover;border-radius:8px}.cart-row .grow{flex:1}.cart-row small{display:block;color:#bd91ff;margin-top:5px}.qty{display:flex;gap:7px;align-items:center;margin-top:7px}.qty button{border:0;background:#39264f;color:white;border-radius:5px;padding:5px 9px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:24px 0}
+.panel{background:#171321;border:1px solid #42334f;border-radius:13px;padding:21px;margin-bottom:18px}.panel h3{margin:0 0 15px}.admin-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #352a43}.admin-list-row:last-child{border:0}.admin-list-row small{color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel .field{margin:10px 0}.profile{background:#1b1628;border:1px solid #42334f;padding:18px;border-radius:12px;margin-bottom:12px}
+.toast{position:fixed;z-index:60;bottom:22px;left:50%;transform:translate(-50%,100px);background:#241a32;border:1px solid #8657c1;border-radius:9px;padding:13px 19px;transition:.25s}.toast.show{transform:translate(-50%,0)}
+@media(max-width:950px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-orb{right:7%;opacity:.35}}
+@media(max-width:620px){header{height:65px;padding:0 4%}nav{display:none}.logo{font-size:21px}.actions .btn{padding:10px;font-size:11px}.hero{padding:65px 6%;min-height:390px}.hero-orb{width:130px;height:130px;right:-15px}.trust{grid-template-columns:1fr;gap:17px}.trust div{text-align:left}section{padding:42px 5%}.products{gap:11px}.product-photo{height:135px}.product-body{padding:11px}.product h3{font-size:14px}.product p{font-size:11px}.price{font-size:18px}.promo{margin:0 5%;padding:24px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">NEONX<span>.</span></div>
- <nav>
-  <a href="#">Início</a>
-  <a href="#catalogo">Produtos</a>
-  <a href="#promocoes">Ofertas</a>
- </nav>
- <div class="header-actions">
-  <button class="btn secondary" onclick="openCart()">🛒 <span id="count">0</span></button>
-  <button class="btn" id="accountButton" onclick="accountAction()">Entrar</button>
- </div>
+ <a class="logo" href="#">NEONX<span>.</span></a>
+ <nav><a href="#">Início</a><a href="#catalogo">Produtos</a><a href="#promocoes">Ofertas</a><a href="#sobre">Sobre</a></nav>
+ <div class="actions"><button class="btn ghost" onclick="openCart()">Carrinho (<span id="cartCount">0</span>)</button><button class="btn" id="accountBtn" onclick="accountAction()">Entrar</button></div>
 </header>
-
-<div class="hero">
- <small>✦ GAMING STORE ✦</small>
- <h1>SEU MUNDO <span>GAMER.</span></h1>
- <p>Descubra produtos e novidades do universo Roblox e Blox Fruits em uma loja feita para jogadores.</p>
- <button class="btn" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">EXPLORAR LOJA →</button>
-</div>
-
-<section id="catalogo">
- <div class="heading">
-  <h2>Produtos em destaque</h2>
-  <p>Escolha sua categoria e encontre o que procura.</p>
- </div>
- <input class="search" id="search" placeholder="🔎 Pesquisar produto..." oninput="renderProducts()">
- <div class="filters">
-  <button class="filter active" onclick="filter('all',this)">Todos</button>
-  <button class="filter" onclick="filter('robux',this)">Robux</button>
-  <button class="filter" onclick="filter('blox',this)">Blox Fruits</button>
-  <button class="filter" onclick="filter('acessorios',this)">Acessórios</button>
- </div>
- <div class="products" id="products"></div>
-</section>
-
-<div class="promo" id="promocoes">
- <h2>💜 NEONX PROMOÇÕES</h2>
- <p>Confira os produtos e novidades disponíveis na loja!</p>
-</div>
-
-<section id="accountSection" class="hidden">
- <div class="heading"><h2>Minha conta</h2><p>Seus dados e pedidos.</p></div>
- <div class="account-card" id="profileInfo"></div>
- <h3 style="margin:25px 0 15px">Meus pedidos</h3>
- <div id="myOrders"></div>
- <button class="btn danger" onclick="logout()">Sair da conta</button>
-</section>
-
-<section id="adminSection" class="hidden">
- <div class="heading">
-  <h2>⚙️ Painel administrativo</h2>
-  <p>Gerencie os produtos da NEONX STORE.</p>
- </div>
- <div class="admin-box">
-  <h3 id="formTitle">Adicionar produto</h3>
-  <form id="productForm">
-   <label>Nome do produto</label>
-   <input id="pName" required maxlength="60" placeholder="Ex: Gift Card Roblox">
-   <div class="admin-grid">
-    <div>
-     <label>Preço (R$)</label>
-     <input id="pPrice" type="number" min="0.01" step="0.01" required>
-    </div>
-    <div>
-     <label>Categoria</label>
-     <select id="pCategory">
-      <option value="robux">Robux</option>
-      <option value="blox">Blox Fruits</option>
-      <option value="acessorios">Acessórios</option>
-     </select>
-    </div>
-   </div>
-   <label>Descrição</label>
-   <textarea id="pDescription" rows="3" maxlength="250" required></textarea>
-   <label>Imagem do produto (somente administrador)</label>
-   <input id="pImage" type="file" accept="image/*">
-   <p style="color:#aaa;font-size:11px;margin-bottom:12px">Imagens são armazenadas somente neste navegador nesta versão demonstrativa.</p>
-   <button class="btn" type="submit">SALVAR PRODUTO</button>
-   <button class="btn secondary hidden" type="button" id="cancelEdit" onclick="resetForm()">CANCELAR EDIÇÃO</button>
-  </form>
- </div>
- <div class="admin-box">
-  <h3>Produtos cadastrados</h3>
-  <div id="adminProducts"></div>
- </div>
- <div class="admin-box">
-  <h3>Pedidos recebidos neste navegador</h3>
-  <div id="adminOrders"></div>
- </div>
-</section>
-
-<footer>
- <div class="logo">NEONX<span>.</span></div>
- <p>SUA EXPERIÊNCIA GAMER COMEÇA AQUI.</p>
- <p>© 2026 NEONX STORE. Loja independente, sem vínculo oficial com Roblox.</p>
-</footer>
-
-<div class="overlay" id="overlay" onclick="closeCart()"></div>
-<div id="cartPanel">
- <h2>🛒 Meu carrinho</h2>
- <button class="close" style="position:absolute;right:20px;top:20px;background:none;border:0;color:white;font-size:25px" onclick="closeCart()">×</button>
- <div id="cartItems" style="margin-top:25px"></div>
- <div class="cart-total"><span>Total</span><span id="total">R$ 0,00</span></div>
- <button class="btn" style="width:100%" onclick="checkout()">CONTINUAR COMPRA</button>
- <p style="font-size:11px;color:#aaa;margin-top:15px">Demonstração: nenhum pagamento é processado.</p>
-</div>
-
-<div class="modal-bg hidden" id="authModal">
- <div class="modal">
-  <button class="close" onclick="closeAuth()">×</button>
-  <h2 id="authTitle">Entrar na NEONX</h2>
-  <div class="tabs">
-   <button class="btn" id="loginTab" onclick="authMode('login')">Entrar</button>
-   <button class="btn secondary" id="registerTab" onclick="authMode('register')">Criar conta</button>
-  </div>
-  <form id="authForm">
-   <label>Nome</label>
-   <input id="authName" placeholder="Seu nome" maxlength="50">
-   <label>E-mail</label>
-   <input id="authEmail" type="email" required placeholder="seu@email.com">
-   <label>Senha</label>
-   <input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres">
-   <button class="btn" type="submit" id="authSubmit">ENTRAR</button>
-  </form>
-  <p style="color:#aaa;font-size:11px;margin-top:15px">Esta versão é demonstrativa e não oferece autenticação segura ou verificação de e-mail.</p>
- </div>
-</div>
-
+<main>
+<div class="hero"><div class="hero-content"><div class="eyebrow">NEONX GAMING MARKET</div><h1>SUBA DE NÍVEL.<br><span>VIVA O JOGO.</span></h1><p>Uma loja gamer feita para quem vive o universo Roblox. Explore produtos, novidades e acessórios em um só lugar.</p><button class="btn" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">EXPLORAR PRODUTOS</button></div><div class="hero-orb"></div></div>
+<div class="trust"><div><b>COMPRA COM CONTA</b>Pedidos vinculados ao seu perfil</div><div><b>CATÁLOGO ORGANIZADO</b>Robux, Blox Fruits e acessórios</div><div><b>PAINEL DO LOJISTA</b>Cadastro de produtos e imagens</div></div>
+<section id="catalogo"><div class="section-head"><div><h2>Explore a loja</h2><p>Encontre seu próximo item favorito.</p></div><input class="search" id="search" placeholder="Pesquisar produto..." oninput="renderProducts()"></div>
+<div class="filters"><button class="filter active" onclick="setFilter('all',this)">Todos</button><button class="filter" onclick="setFilter('robux',this)">Robux</button><button class="filter" onclick="setFilter('blox',this)">Blox Fruits</button><button class="filter" onclick="setFilter('acessorios',this)">Acessórios</button></div><div class="products" id="products"><div class="empty">Carregando catálogo...</div></div></section>
+<div class="promo" id="promocoes"><h2>NEONX DROP</h2><p>Novidades e produtos selecionados para sua coleção gamer. Consulte a disponibilidade de cada item.</p></div>
+<section id="accountSection" class="hidden"><div class="section-head"><div><h2>Minha conta</h2><p>Seu perfil e histórico de pedidos.</p></div><button class="btn ghost" onclick="logout()">Sair</button></div><div class="profile" id="profileInfo"></div><h3 style="margin:22px 0 14px">Meus pedidos</h3><div id="myOrders"></div></section>
+<section id="adminSection" class="hidden"><div class="section-head"><div><h2>Painel do administrador</h2><p>Gerencie o catálogo e acompanhe os pedidos.</p></div><span class="product-type">ACESSO ADMINISTRATIVO</span></div>
+<div class="panel"><h3 id="formTitle">Adicionar produto</h3><form id="productForm"><label class="field"><span>Nome do produto</span><input id="pName" maxlength="70" required placeholder="Nome do produto"></label><div class="grid2"><label class="field"><span>Preço (R$)</span><input id="pPrice" type="number" min="0.01" step="0.01" required></label><label class="field"><span>Categoria</span><select id="pCategory"><option value="robux">Robux / gift card oficial</option><option value="blox">Produtos Blox Fruits</option><option value="acessorios">Acessórios</option></select></label></div><label class="field"><span>Descrição</span><textarea id="pDescription" rows="3" maxlength="300" required></textarea></label><label class="field"><span>Foto do produto</span><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn" type="submit">SALVAR PRODUTO</button> <button class="btn ghost hidden" id="cancelEdit" type="button" onclick="resetForm()">Cancelar edição</button></form></div>
+<div class="panel"><h3>Produtos cadastrados</h3><div id="adminProducts"></div></div><div class="panel"><h3>Pedidos recebidos</h3><div id="adminOrders"></div></div></section>
+<section id="sobre"><div class="section-head"><div><h2>Sobre a NEONX</h2><p>Loja independente com identidade gamer.</p></div></div><p style="max-width:700px;color:var(--muted);line-height:1.8">A NEONX STORE reúne produtos e acessórios inspirados no universo dos jogos. A loja não é afiliada, patrocinada ou endossada pela Roblox Corporation. Não comercialize contas ou itens em desacordo com as regras das plataformas.</p></section>
+</main>
+<footer><div class="logo">NEONX<span>.</span></div><p>SUA EXPERIÊNCIA GAMER COMEÇA AQUI.</p><p>© 2026 NEONX STORE. Loja independente, sem vínculo oficial com Roblox.</p></footer>
+<div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. O pagamento precisa ser combinado por um meio de pagamento configurado pelo lojista.</p></aside>
+<div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na NEONX</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Supabase. Confirme seu e-mail se a verificação estiver habilitada.</p></div></div>
 <div class="toast" id="toast"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* CONFIGURE COM A URL E A CHAVE ANON PUBLIC DO SEU PROJETO SUPABASE.
+   Nunca coloque service_role, senha de banco ou chave secreta neste arquivo. */
+const SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";
+const SUPABASE_ANON_KEY="COLE_AQUI_A_CHAVE_ANON_PUBLIC";
 const ADMIN_EMAIL="welintondavi234@gmail.com";
+let db=null,user=null,products=[],cart=[],filter="all",editing=null;
+const $=id=>document.getElementById(id);
 const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-
-let products=read("nx_products",[
- {id:1,name:"Gift Card Roblox",price:50,category:"robux",description:"Cartão-presente oficial Roblox. Confira a região e as condições.",image:"",emoji:"💎"},
- {id:2,name:"Gift Card Roblox",price:100,category:"robux",description:"Outra opção de cartão-presente oficial.",image:"",emoji:"🪙"},
- {id:3,name:"Camiseta Gamer",price:59.90,category:"blox",description:"Camiseta temática para fãs de Blox Fruits.",image:"",emoji:"🏴‍☠️"},
- {id:4,name:"Pôster Gamer",price:29.90,category:"blox",description:"Decore seu espaço com tema gamer.",image:"",emoji:"🖼️"},
- {id:5,name:"Mouse Gamer",price:89.90,category:"acessorios",description:"Acessório para completar seu setup.",image:"",emoji:"🖱️"}
-]);
-let users=read("nx_users",[]);
-let orders=read("nx_orders",[]);
-let cart=[];
-let currentUser=null;
-let currentFilter="all";
-let editingId=null;
-let selectedImage="";
-
-function toast(msg){
- const t=document.getElementById("toast");
- t.textContent=msg;t.classList.add("show");
- setTimeout(()=>t.classList.remove("show"),2500);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notify(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800)}
+function admin(){return !!user&&user.email.toLowerCase()===ADMIN_EMAIL}
+function configured(){return window.supabase&&SUPABASE_URL.startsWith("https://")&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_URL.includes("COLE_AQUI")}
+function category(c){return {robux:"ROBUX",blox:"BLOX FRUITS",acessorios:"ACESSÓRIOS"}[c]||c}
+async function init(){
+ if(!configured()){renderSetupNotice();return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data}=await db.auth.getSession();user=data.session?.user||null;
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;refreshUI()});
+ await loadProducts();refreshUI();
 }
-
-function isAdmin(){
- return currentUser && currentUser.email.toLowerCase()===ADMIN_EMAIL;
+function renderSetupNotice(){
+ $("products").innerHTML='<div class="empty">A loja está pronta visualmente. Para ativar login, catálogo compartilhado, fotos e pedidos, falta conectar o Supabase seguindo o arquivo LEIA-ME no GitHub.</div>';
 }
-
+async function loadProducts(){
+ if(!db)return;
+ const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+ if(error){notify("Não foi possível carregar os produtos.");console.error(error);return}
+ products=data||[];renderProducts();if(admin())renderAdmin();
+}
 function renderProducts(){
- const q=document.getElementById("search").value.toLowerCase();
- const list=products.filter(p=>
- (currentFilter==="all"||p.category===currentFilter)&&
- (p.name.toLowerCase().includes(q)||p.description.toLowerCase().includes(q))
- );
- document.getElementById("products").innerHTML=list.length?list.map(p=>`
- <article class="product">
-  <div class="product-image">
-   ${p.image?`<img src="${p.image}" alt="${escapeHTML(p.name)}">`:`<span class="placeholder">${p.emoji||"🎮"}</span>`}
-  </div>
-  <div class="product-info">
-   <small>${categoryName(p.category)}</small>
-   <h3>${escapeHTML(p.name)}</h3>
-   <p>${escapeHTML(p.description)}</p>
-   <div class="price">${money(p.price)}</div>
-   <button class="btn" style="width:100%" onclick="addCart(${p.id})">ADICIONAR AO CARRINHO</button>
-  </div>
- </article>`).join(""):'<div class="empty">Nenhum produto encontrado.</div>';
+ const q=$("search").value.toLowerCase();
+ const list=products.filter(p=>(filter==="all"||p.category===filter)&&((p.name+" "+p.description).toLowerCase().includes(q)));
+ $("products").innerHTML=list.length?list.map(p=>'<article class="product"><div class="product-photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<div class="photo-placeholder"></div>')+'</div><div class="product-body"><div class="product-type">'+category(p.category)+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><div class="price">'+money(p.price)+'</div><button class="btn" onclick="addCart(\''+p.id+'\')">ADICIONAR AO CARRINHO</button></div></article>').join(""):'<div class="empty">Nenhum produto nesta categoria.</div>';
 }
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function categoryName(c){
- return {robux:"ROBUX",blox:"BLOX FRUITS",acessorios:"ACESSÓRIOS"}[c]||c;
-}
-function filter(c,b){
- currentFilter=c;
- document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
- renderProducts();
-}
-
-function addCart(id){
- const p=products.find(x=>x.id===id);
- if(!p)return;
- const old=cart.find(x=>x.id===id);
- old?old.quantity++:cart.push({...p,quantity:1});
- updateCart();toast("Produto adicionado!");
-}
+function setFilter(v,b){filter=v;document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts()}
+function addCart(id){const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);old?old.qty++:cart.push({...p,qty:1});updateCart();notify("Adicionado ao carrinho.")}
 function updateCart(){
- document.getElementById("count").textContent=cart.reduce((s,p)=>s+p.quantity,0);
- document.getElementById("total").textContent=money(cart.reduce((s,p)=>s+p.price*p.quantity,0));
- document.getElementById("cartItems").innerHTML=cart.length?cart.map(p=>`
- <div class="cart-item">
- ${p.image?`<img src="${p.image}">`:`<span style="font-size:30px">${p.emoji||"🎮"}</span>`}
- <div><b>${escapeHTML(p.name)}</b><br><small>${money(p.price*p.quantity)}</small><br>
- <button onclick="quantity(${p.id},-1)">−</button> ${p.quantity} <button onclick="quantity(${p.id},1)">+</button>
- </div>
- </div>`).join(""):'<div class="empty">Seu carrinho está vazio.</div>';
+ $("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
+ $("cartTotal").textContent=money(cart.reduce((s,p)=>s+Number(p.price)*p.qty,0));
+ $("cartItems").innerHTML=cart.length?cart.map(p=>'<div class="cart-row">'+(p.image_url?'<img src="'+esc(p.image_url)+'">':'<div class="photo-placeholder" style="width:50px;height:50px"></div>')+'<div class="grow"><b>'+esc(p.name)+'</b><small>'+money(p.price*p.qty)+'</small><div class="qty"><button onclick="qty(\''+p.id+'\',-1)">−</button>'+p.qty+'<button onclick="qty(\''+p.id+'\',1)">+</button></div></div></div>').join(""):'<div class="empty">Seu carrinho está vazio.</div>';
 }
-function quantity(id,n){
- const p=cart.find(x=>x.id===id);if(!p)return;
- p.quantity+=n;if(p.quantity<=0)cart=cart.filter(x=>x.id!==id);
- updateCart();
-}
-function openCart(){
- document.getElementById("cartPanel").classList.add("open");
- document.getElementById("overlay").classList.add("show");
-}
-function closeCart(){
- document.getElementById("cartPanel").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
-}
-
-function checkout(){
- if(!cart.length)return toast("Seu carrinho está vazio.");
- if(!currentUser){closeCart();openAuth("login");return toast("Entre ou crie uma conta antes de continuar.");}
- const order={
-  id:Date.now(),email:currentUser.email,
-  name:currentUser.name,
-  items:cart.map(p=>({id:p.id,name:p.name,price:p.price,quantity:p.quantity})),
-  total:cart.reduce((s,p)=>s+p.price*p.quantity,0),
-  status:"Recebido",date:new Date().toLocaleString("pt-BR")
- };
- orders.unshift(order);save("nx_orders",orders);
- cart=[];updateCart();closeCart();renderAccount();renderAdmin();
- toast("Pedido registrado nesta demonstração!");
-}
-
-function openAuth(mode){
- document.getElementById("authModal").classList.remove("hidden");
- authMode(mode);
-}
-function closeAuth(){document.getElementById("authModal").classList.add("hidden")}
-function authMode(mode){
- const reg=mode==="register";
- document.getElementById("authTitle").textContent=reg?"Criar sua conta":"Entrar na NEONX";
- document.getElementById("authName").parentElement.querySelector("label").style.display=reg?"block":"none";
- document.getElementById("authName").style.display=reg?"block":"none";
- document.getElementById("authName").required=reg;
- document.getElementById("authSubmit").textContent=reg?"CRIAR CONTA":"ENTRAR";
- document.getElementById("loginTab").className=reg?"btn secondary":"btn";
- document.getElementById("registerTab").className=reg?"btn":"btn secondary";
- document.getElementById("authForm").dataset.mode=mode;
-}
-document.getElementById("authForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const email=document.getElementById("authEmail").value.trim().toLowerCase();
- const password=document.getElementById("authPassword").value;
- const mode=e.currentTarget.dataset.mode;
- if(mode==="register"){
-  if(users.some(u=>u.email===email))return toast("Este e-mail já está cadastrado.");
-  const name=document.getElementById("authName").value.trim();
-  const hash=await digest(password);
-  users.push({name,email,hash});
-  save("nx_users",users);
-  currentUser={name,email};
- }else{
-  const u=users.find(x=>x.email===email);
-  const hash=await digest(password);
-  if(!u||u.hash!==hash)return toast("E-mail ou senha incorretos.");
-  currentUser={name:u.name,email:u.email};
- }
- save("nx_session",currentUser);
- closeAuth();refreshUI();toast("Login realizado!");
+function qty(id,n){const p=cart.find(x=>x.id===id);if(!p)return;p.qty+=n;if(p.qty<1)cart=cart.filter(x=>x.id!==id);updateCart()}
+function openCart(){$("cartPanel").classList.add("open");$("overlay").classList.add("show")}
+function closeCart(){$("cartPanel").classList.remove("open");$("overlay").classList.remove("show")}
+function openAuth(mode){$("authModal").classList.remove("hidden");authMode(mode)}
+function closeAuth(){$("authModal").classList.add("hidden")}
+function authMode(mode){const reg=mode==="register";$("authTitle").textContent=reg?"Criar sua conta":"Entrar na NEONX";$("nameField").classList.toggle("hidden",!reg);$("authName").required=reg;$("authSubmit").textContent=reg?"CRIAR CONTA":"ENTRAR";$("tabLogin").classList.toggle("active",!reg);$("tabRegister").classList.toggle("active",reg);$("authForm").dataset.mode=mode}
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db)return notify("A conexão ainda não foi configurada.");
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ let result;
+ if(e.currentTarget.dataset.mode==="register")result=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});
+ else result=await db.auth.signInWithPassword({email,password});
+ if(result.error)return notify(result.error.message);
+ user=result.data.user||result.data.session?.user||null;closeAuth();refreshUI();notify("Solicitação de acesso concluída.");
 });
-async function digest(s){
- const data=new TextEncoder().encode(s);
- const hash=await crypto.subtle.digest("SHA-256",data);
- return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,"0")).join("");
+async function logout(){if(db)await db.auth.signOut();user=null;refreshUI();notify("Você saiu da conta.")}
+function accountAction(){if(!user)return openAuth("login");$("accountSection").classList.toggle("hidden");$("accountSection").scrollIntoView({behavior:"smooth"});loadAccount()}
+async function refreshUI(){
+ $("accountBtn").textContent=user?"Minha conta":"Entrar";
+ $("accountSection").classList.toggle("hidden",!user);
+ $("adminSection").classList.toggle("hidden",!admin());
+ if(user)loadAccount();if(admin())renderAdmin();
 }
-function accountAction(){
- if(!currentUser)return openAuth("login");
- document.getElementById("accountSection").classList.toggle("hidden");
- document.getElementById("accountSection").scrollIntoView({behavior:"smooth"});
+async function loadAccount(){
+ if(!user||!db)return;
+ $("profileInfo").innerHTML="<b>"+esc(user.user_metadata?.full_name||"Cliente")+"</b><p style='color:#aaa;margin-top:8px'>"+esc(user.email)+"</p>";
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+ if(error){$("myOrders").textContent="Não foi possível carregar pedidos.";return}
+ const mine=(data||[]).filter(o=>o.user_id===user.id);
+ $("myOrders").innerHTML=mine.length?mine.map(o=>'<div class="profile"><b>Pedido #'+esc(o.id.slice(0,8))+'</b><p style="color:#aaa;margin:8px 0">'+new Date(o.created_at).toLocaleString("pt-BR")+'</p><p>'+money(o.total)+' — '+esc(o.status)+'</p></div>').join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
 }
-function logout(){
- currentUser=null;localStorage.removeItem("nx_session");refreshUI();toast("Você saiu da conta.");
+async function checkout(){
+ if(!cart.length)return notify("Seu carrinho está vazio.");
+ if(!user){closeCart();openAuth("login");return notify("Entre ou crie sua conta antes de continuar.")}
+ const items=cart.map(p=>({product_id:p.id,name:p.name,price:Number(p.price),quantity:p.qty}));
+ const total=items.reduce((s,p)=>s+p.price*p.quantity,0);
+ const {error}=await db.from("orders").insert({user_id:user.id,items,total,status:"Recebido"});
+ if(error)return notify("Não foi possível registrar o pedido: "+error.message);
+ cart=[];updateCart();closeCart();await loadAccount();if(admin())renderAdmin();notify("Pedido registrado com sucesso.");
 }
-function refreshUI(){
- document.getElementById("accountButton").textContent=currentUser?"Minha conta":"Entrar";
- document.getElementById("adminSection").classList.toggle("hidden",!isAdmin());
- document.getElementById("accountSection").classList.toggle("hidden",!currentUser);
- if(currentUser)renderAccount();
- if(isAdmin())renderAdmin();
+async function uploadImage(file){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw Error("Use JPG, PNG ou WEBP de até 5 MB.");
+ const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+ const {error}=await db.storage.from("product-images").upload(path,file,{upsert:false});
+ if(error)throw error;
+ const {data}=db.storage.from("product-images").getPublicUrl(path);
+ return data.publicUrl;
 }
-function renderAccount(){
- document.getElementById("profileInfo").innerHTML=`
- <h3>${escapeHTML(currentUser.name)}</h3>
- <p style="color:#aaa;margin-top:8px">${escapeHTML(currentUser.email)}</p>
- <p style="color:#b58aff;margin-top:8px">${isAdmin()?"Administrador":"Cliente"}</p>`;
- const mine=orders.filter(o=>o.email===currentUser.email);
- document.getElementById("myOrders").innerHTML=mine.length?mine.map(o=>`
- <div class="account-card">
- <b>Pedido #${o.id}</b><p style="color:#aaa;margin:8px 0">${o.date}</p>
- ${o.items.map(i=>escapeHTML(i.name)+" × "+i.quantity).join("<br>")}
- <p style="margin-top:10px;color:#b78cff">Total: ${money(o.total)}</p>
- <small>Status: ${escapeHTML(o.status)}</small>
- </div>`).join(""):'<p style="color:#aaa">Você ainda não tem pedidos.</p>';
-}
-
-document.getElementById("pImage").addEventListener("change",e=>{
- const file=e.target.files[0];
- if(!file)return;
- if(!file.type.startsWith("image/"))return toast("Selecione uma imagem.");
- if(file.size>5*1024*1024)return toast("A imagem deve ter até 5 MB.");
- const reader=new FileReader();
- reader.onload=()=>{
-  const img=new Image();
-  img.onload=()=>{
-   const canvas=document.createElement("canvas");
-   const scale=Math.min(1,700/Math.max(img.width,img.height));
-   canvas.width=Math.round(img.width*scale);
-   canvas.height=Math.round(img.height*scale);
-   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-   selectedImage=canvas.toDataURL("image/jpeg",.72);
-  };
-  img.src=reader.result;
- };
- reader.readAsDataURL(file);
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!admin())return notify("Acesso negado.");
+ try{
+  const payload={name:$("pName").value.trim(),price:Number($("pPrice").value),category:$("pCategory").value,description:$("pDescription").value.trim(),active:true};
+  const file=$("pImage").files[0];if(file)payload.image_url=await uploadImage(file);
+  if(editing){const {error}=await db.from("products").update(payload).eq("id",editing);if(error)throw error}
+  else{const {error}=await db.from("products").insert(payload);if(error)throw error}
+  resetForm();await loadProducts();renderAdmin();notify("Produto salvo no catálogo online.");
+ }catch(err){notify(err.message||"Erro ao salvar produto.")}
 });
-
-document.getElementById("productForm").addEventListener("submit",e=>{
- e.preventDefault();
- if(!isAdmin())return toast("Acesso não autorizado.");
- const old=products.find(p=>p.id===editingId);
- const p={
-  id:editingId||Date.now(),
-  name:document.getElementById("pName").value.trim(),
-  price:Number(document.getElementById("pPrice").value),
-  category:document.getElementById("pCategory").value,
-  description:document.getElementById("pDescription").value.trim(),
-  image:selectedImage||(old?.image||""),
-  emoji:"🎮"
- };
- if(!p.name||!Number.isFinite(p.price)||p.price<=0)return toast("Confira os dados.");
- if(old)products=products.map(x=>x.id===editingId?p:x);
- else products.unshift(p);
- save("nx_products",products);
- resetForm();renderProducts();renderAdmin();toast("Produto salvo!");
-});
-
-function editProduct(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- editingId=id;selectedImage="";
- document.getElementById("pName").value=p.name;
- document.getElementById("pPrice").value=p.price;
- document.getElementById("pCategory").value=p.category;
- document.getElementById("pDescription").value=p.description;
- document.getElementById("formTitle").textContent="Editar produto";
- document.getElementById("cancelEdit").classList.remove("hidden");
- document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+function resetForm(){editing=null;$("productForm").reset();$("formTitle").textContent="Adicionar produto";$("cancelEdit").classList.add("hidden")}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editing=id;$("pName").value=p.name;$("pPrice").value=p.price;$("pCategory").value=p.category;$("pDescription").value=p.description;$("formTitle").textContent="Editar produto";$("cancelEdit").classList.remove("hidden");$("adminSection").scrollIntoView({behavior:"smooth"})}
+async function deleteProduct(id){if(!admin()||!confirm("Excluir este produto?"))return;const {error}=await db.from("products").update({active:false}).eq("id",id);if(error)return notify(error.message);await loadProducts();renderAdmin();notify("Produto removido do catálogo.")}
+async function renderAdmin(){
+ if(!admin()||!db)return;
+ $("adminProducts").innerHTML=products.length?products.map(p=>'<div class="admin-list-row"><div><b>'+esc(p.name)+'</b><br><small>'+money(p.price)+' · '+category(p.category)+'</small></div><div><button class="btn ghost small" onclick="editProduct(\''+p.id+'\')">Editar</button> <button class="btn red small" onclick="deleteProduct(\''+p.id+'\')">Excluir</button></div></div>').join(""):'<p class="empty">Nenhum produto cadastrado.</p>';
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+ $("adminOrders").innerHTML=error?'<p>Erro ao carregar pedidos.</p>':(data||[]).map(o=>'<div class="admin-list-row"><div><b>Pedido #'+esc(o.id.slice(0,8))+'</b><br><small>'+new Date(o.created_at).toLocaleString("pt-BR")+' · '+esc(o.status)+'</small></div><b>'+money(o.total)+'</b></div>').join("")||'<p class="empty">Nenhum pedido recebido.</p>';
 }
-function resetForm(){
- editingId=null;selectedImage="";
- document.getElementById("productForm").reset();
- document.getElementById("formTitle").textContent="Adicionar produto";
- document.getElementById("cancelEdit").classList.add("hidden");
-}
-function deleteProduct(id){
- if(!isAdmin()||!confirm("Excluir este produto?"))return;
- products=products.filter(p=>p.id!==id);
- save("nx_products",products);renderProducts();renderAdmin();toast("Produto removido.");
-}
-function renderAdmin(){
- if(!isAdmin())return;
- document.getElementById("adminProducts").innerHTML=products.map(p=>`
- <div class="admin-product">
- <span>${escapeHTML(p.name)} — ${money(p.price)}</span>
- <div><button class="btn secondary" onclick="editProduct(${p.id})">Editar</button>
- <button class="btn danger" onclick="deleteProduct(${p.id})">Excluir</button></div>
- </div>`).join("")||"Nenhum produto cadastrado.";
- document.getElementById("adminOrders").innerHTML=orders.length?orders.map(o=>`
- <div class="admin-product" style="display:block">
- <b>Pedido #${o.id}</b><br>
- <small>${escapeHTML(o.email)} | ${o.date}</small><br>
- <b>${money(o.total)}</b> — ${escapeHTML(o.status)}
- </div>`).join(""):'<p style="color:#aaa">Nenhum pedido ainda.</p>';
-}
-
-try{
- const session=read("nx_session",null);
- if(session)currentUser=session;
-}catch{}
-renderProducts();updateCart();refreshUI();
+init();
 </script>
-</body>
-</html>
+</body></html>
