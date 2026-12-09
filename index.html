@@ -168,7 +168,7 @@ function pixCrc16(str){
 function makePixPayload(amount,txid){
  const gui=pixField("00","br.gov.bcb.pix")+pixField("01",STORE_PIX_KEY);
  const merchant=pixField("26",gui)+pixField("52","0000")+pixField("53","986")+pixField("54",Number(amount).toFixed(2))+pixField("58","BR")+pixField("59","BLOX STORE")+pixField("60","GOIANIA")+pixField("62",pixField("05",String(txid).replace(/[^A-Za-z0-9]/g,"").slice(0,25)||"PEDIDO"));
- const base=pixField("00","01")+pixField("01","11")+merchant+pixField("63","");
+ const base=pixField("00","01")+pixField("01","12")+merchant+pixField("63","");
  return base+pixCrc16(base);
 }
 async function showPix(orderId,total){
