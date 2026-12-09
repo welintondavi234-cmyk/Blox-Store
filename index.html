@@ -65,7 +65,8 @@ footer{margin-top:60px;padding:40px 7%;text-align:center;background:#0e0c16;bord
  </div></aside>
 <div class="overlay" id="overlay" onclick="closeCart()"></div><aside id="cartPanel"><button class="close" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartItems" style="margin-top:22px"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="btn" style="width:100%" onclick="checkout()">CONTINUAR PARA PEDIDO</button><p class="modal-note">O pedido será registrado na sua conta. Este registro não confirma pagamento. Nenhuma cobrança é realizada nesta etapa.</p></aside>
 <div class="modal-bg hidden" id="authModal"><div class="modal"><button class="close" onclick="closeAuth()">×</button><h2 id="authTitle">Entrar na Blox STORE</h2><div class="filters"><button class="filter active" id="tabLogin" onclick="authMode('login')">Entrar</button><button class="filter" id="tabRegister" onclick="authMode('register')">Criar conta</button></div><form id="authForm"><label class="field hidden" id="nameField"><span>Nome</span><input id="authName" maxlength="60" placeholder="Seu nome"></label><label class="field"><span>E-mail</span><input id="authEmail" type="email" required placeholder="voce@email.com"></label><label class="field"><span>Senha</span><input id="authPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label><button class="btn" id="authSubmit" type="submit">ENTRAR</button></form><p class="modal-note">A autenticação é feita pelo Firebase. Você receberá um e-mail para verificar seu endereço.</p></div></div>
-<div class="modal-bg hidden" id="chatModal"><div class="modal chat-modal"><button class="close" onclick="closeOrderChat()">×</button><h2 id="chatTitle">Chat do pedido</h2><p class="modal-note">Conversa privada deste pedido.</p><div class="chat-log" id="chatLog"><p class="empty">Carregando mensagens...</p></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="2" maxlength="1500" required placeholder="Escreva sua mensagem..."></textarea><button class="btn" type="submit">Enviar</button></form><p class="modal-note">Não envie senhas pessoais, códigos de verificação ou dados bancários pelo chat.</p></div></div><div class="toast" id="toast"></div>
+<div class="modal-bg hidden" id="pixModal"><div class="modal" style="max-width:440px;text-align:center"><button class="close" onclick="closePix()">×</button><h2>Pagamento via Pix</h2><p class="modal-note">Pedido <b id="pixOrderId"></b></p><div class="total"><span>Total do pedido</span><b id="pixAmount">R$ 0,00</b></div><div id="pixQr" style="background:#fff;padding:14px;border-radius:12px;display:inline-flex;justify-content:center;margin:12px auto;min-width:230px;min-height:230px;align-items:center"><span style="color:#333">Gerando QR Code...</span></div><label class="field" style="text-align:left"><span>Pix copia e cola</span><textarea id="pixPayload" readonly rows="4" style="width:100%;resize:vertical"></textarea></label><button class="btn" style="width:100%" onclick="copyPix()">COPIAR CÓDIGO PIX</button><p class="modal-note">Após pagar, aguarde a conferência manual. O chat será liberado quando a loja confirmar o recebimento.</p><button class="btn ghost" style="width:100%" onclick="closePix()">Fechar</button></div></div><div class="modal-bg hidden" id="chatModal"><div class="modal chat-modal"><button class="close" onclick="closeOrderChat()">×</button><h2 id="chatTitle">Chat do pedido</h2><p class="modal-note">Conversa privada deste pedido.</p><div class="chat-log" id="chatLog"><p class="empty">Carregando mensagens...</p></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="2" maxlength="1500" required placeholder="Escreva sua mensagem..."></textarea><button class="btn" type="submit">Enviar</button></form><p class="modal-note">Não envie senhas pessoais, códigos de verificação ou dados bancários pelo chat.</p></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -157,13 +158,38 @@ async function loadAccount(){
   }).join(""):'<p style="color:#aaa">Você ainda não fez pedidos.</p>';
  }catch(err){$("myOrders").textContent="Não foi possível carregar pedidos: "+err.message;}
 }
+const STORE_PIX_KEY="dc35b407-0a30-4eec-bac1-96997f9106ca";
+function pixField(id,value){const v=String(value);return String(id).padStart(2,"0")+String(v.length).padStart(2,"0")+v;}
+function pixCrc16(str){
+ let crc=0xFFFF;
+ for(let i=0;i<str.length;i++){crc^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF;}
+ return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+function makePixPayload(amount,txid){
+ const gui=pixField("00","br.gov.bcb.pix")+pixField("01",STORE_PIX_KEY);
+ const merchant=pixField("26",gui)+pixField("52","0000")+pixField("53","986")+pixField("54",Number(amount).toFixed(2))+pixField("58","BR")+pixField("59","BLOX STORE")+pixField("60","GOIANIA")+pixField("62",pixField("05",String(txid).replace(/[^A-Za-z0-9]/g,"").slice(0,25)||"PEDIDO"));
+ const base=pixField("00","01")+pixField("01","11")+merchant+pixField("63","");
+ return base+pixCrc16(base);
+}
+async function showPix(orderId,total){
+ $("pixOrderId").textContent="#"+orderId.slice(0,8);$("pixAmount").textContent=money(total);
+ const payload=makePixPayload(total,orderId);$("pixPayload").value=payload;$("pixQr").innerHTML="";
+ $("pixModal").classList.remove("hidden");
+ if(window.QRCode)new QRCode($("pixQr"),{text:payload,width:220,height:220,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+ else $("pixQr").innerHTML='<span style="color:#333">Não foi possível carregar o QR Code. Use o código Pix abaixo.</span>';
+}
+function closePix(){$("pixModal").classList.add("hidden");}
+async function copyPix(){
+ try{await navigator.clipboard.writeText($("pixPayload").value);notify("Código Pix copiado!");}
+ catch(e){$("pixPayload").select();document.execCommand("copy");notify("Código Pix copiado!");}
+}
 async function checkout(){
  if(!cart.length)return notify("Seu carrinho está vazio.");
  if(!user){closeCart();openAuth("login");return notify("Entre ou crie sua conta antes de continuar.");}
  try{
-  const items=cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),total=items.reduce((s,p)=>s+p.price*p.quantity,0);
-  await db.collection("orders").add({userId:user.uid,items,total,status:"Aguardando pagamento",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  cart=[];updateCart();closeCart();await loadAccount();if(admin())await renderAdmin();notify("Pedido registrado! Aguarde as instruções de pagamento e a conferência da loja.");
+  const items=cart.map(p=>({productId:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),total=items.reduce((sum,p)=>sum+p.price*p.quantity,0);
+  const ref=await db.collection("orders").add({userId:user.uid,items,total,status:"Aguardando pagamento",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  cart=[];updateCart();closeCart();await loadAccount();if(admin())await renderAdmin();await showPix(ref.id,total);
  }catch(err){notify("Não foi possível registrar o pedido: "+err.message);}
 }
 async function confirmOrderPaid(id){
