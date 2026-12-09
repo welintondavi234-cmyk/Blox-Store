@@ -79,17 +79,33 @@ const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notify(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2800)}
 function admin(){return !!user&&user.email.toLowerCase()===ADMIN_EMAIL}
-function configured(){return window.supabase&&SUPABASE_URL.startsWith("https://")&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_URL.includes("COLE_AQUI")}
+function configured(){return !!window.supabase&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>30&&!SUPABASE_ANON_KEY.includes("COLE_AQUI")}
 function category(c){return {robux:"ROBUX",blox:"BLOX FRUITS",acessorios:"ACESSÓRIOS"}[c]||c}
 async function init(){
- if(!configured()){renderSetupNotice();return}
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- const {data}=await db.auth.getSession();user=data.session?.user||null;
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;refreshUI()});
- await loadProducts();refreshUI();
+ if(!configured()){
+  renderSetupNotice();
+  $("accountBtn")?.setAttribute("disabled","disabled");
+  return;
+ }
+ try{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  user=data.session?.user||null;
+  db.auth.onAuthStateChange((event,session)=>{
+   user=session?.user||null;
+   setTimeout(()=>refreshUI(),0);
+  });
+  await loadProducts();
+  await refreshUI();
+ }catch(err){
+  console.error("Falha ao iniciar Supabase:",err);
+  notify("Falha na conexão da loja. Confira URL e chave do Supabase.");
+  $("products").innerHTML='<div class="empty">Não foi possível conectar ao banco. Confira a configuração do Supabase e tente recarregar.</div>';
+ }
 }
 function renderSetupNotice(){
- $("products").innerHTML='<div class="empty">A loja está pronta visualmente. Para ativar login, catálogo compartilhado, fotos e pedidos, falta conectar o Supabase seguindo o arquivo LEIA-ME no GitHub.</div>';
+ $("products").innerHTML='<div class="empty"><b>Loja ainda não conectada.</b><br>O login e o catálogo online precisam da URL do projeto e da chave anon/public do Supabase. Abra o README no GitHub e complete a configuração. Não use chave service_role.</div>';
 }
 async function loadProducts(){
  if(!db)return;
@@ -116,15 +132,44 @@ function openAuth(mode){$("authModal").classList.remove("hidden");authMode(mode)
 function closeAuth(){$("authModal").classList.add("hidden")}
 function authMode(mode){const reg=mode==="register";$("authTitle").textContent=reg?"Criar sua conta":"Entrar na Blox STORE";$("nameField").classList.toggle("hidden",!reg);$("authName").required=reg;$("authSubmit").textContent=reg?"CRIAR CONTA":"ENTRAR";$("tabLogin").classList.toggle("active",!reg);$("tabRegister").classList.toggle("active",reg);$("authForm").dataset.mode=mode}
 $("authForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!db)return notify("A conexão ainda não foi configurada.");
- const email=$("authEmail").value.trim(),password=$("authPassword").value;
- let result;
- if(e.currentTarget.dataset.mode==="register")result=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});
- else result=await db.auth.signInWithPassword({email,password});
- if(result.error)return notify(result.error.message);
- user=result.data.user||result.data.session?.user||null;closeAuth();refreshUI();notify("Solicitação de acesso concluída.");
+ e.preventDefault();
+ if(!db){notify("A loja ainda não foi conectada ao Supabase.");return}
+ const submit=$("authSubmit");
+ const email=$("authEmail").value.trim().toLowerCase();
+ const password=$("authPassword").value;
+ const isRegister=e.currentTarget.dataset.mode==="register";
+ submit.disabled=true;submit.textContent=isRegister?"CRIANDO CONTA...":"ENTRANDO...";
+ try{
+  let result;
+  if(isRegister){
+   result=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()},emailRedirectTo:location.href}});
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+  }
+  if(result.error)throw result.error;
+  if(isRegister&&!result.data.session){
+   closeAuth();
+   notify("Conta criada! Confira seu e-mail e confirme o cadastro antes de entrar.");
+   return;
+  }
+  if(!result.data.session){
+   notify("Não foi possível iniciar a sessão. Confirme seu e-mail e tente novamente.");
+   return;
+  }
+  user=result.data.session.user;
+  closeAuth();
+  await refreshUI();
+  notify(isRegister?"Conta criada com sucesso!":"Login realizado com sucesso!");
+ }catch(err){
+  console.error("Erro de autenticação:",err);
+  const msg=err.message||"Erro inesperado.";
+  notify(msg.toLowerCase().includes("invalid login")?"E-mail ou senha incorretos.":msg);
+ }finally{
+  submit.disabled=false;
+  submit.textContent=isRegister?"CRIAR CONTA":"ENTRAR";
+ }
 });
-async function logout(){if(db)await db.auth.signOut();user=null;refreshUI();notify("Você saiu da conta.")}
+async function logout(){try{if(db){const {error}=await db.auth.signOut();if(error)throw error}user=null;await refreshUI();notify("Você saiu da conta.")}catch(err){notify(err.message||"Não foi possível sair.")}}
 function toggleMenu(open){$("sideDrawer").classList.toggle("open",open);$("drawerShade").classList.toggle("open",open);document.body.style.overflow=open?"hidden":""}
 function goToSection(id){toggleMenu(false);$(id).classList.remove("hidden");setTimeout(()=>$(id).scrollIntoView({behavior:"smooth"}),80)}
 function goToAccount(){toggleMenu(false);if(!user){openAuth("login");return}goToSection("accountSection");loadAccount()}
