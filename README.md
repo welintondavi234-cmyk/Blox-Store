@@ -1,4 +1,4 @@
-# NEONX STORE
+# Blox STORE
 
 Loja estática para GitHub Pages com Supabase Auth, Database e Storage.
 
