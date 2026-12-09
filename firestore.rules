@@ -21,10 +21,47 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.total is number
         && request.resource.data.total >= 0
-        && request.resource.data.status == 'Recebido';
+        && request.resource.data.status == 'Aguardando pagamento';
       allow read: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
+
+      match /messages/{messageId} {
+        function parentOrder() {
+          return get(/databases/$(database)/documents/orders/$(orderId)).data;
+        }
+        allow read: if isAdmin()
+          || (signedIn()
+            && parentOrder().userId == request.auth.uid
+            && parentOrder().status == 'Pago');
+        allow create: if (
+          isAdmin()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderRole == 'admin'
+          && request.resource.data.senderEmail == request.auth.token.email
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'senderEmail', 'senderRole', 'text', 'createdAt'
+          ])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+        ) || (
+          signedIn()
+          && !isAdmin()
+          && parentOrder().userId == request.auth.uid
+          && parentOrder().status == 'Pago'
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderRole == 'customer'
+          && request.resource.data.senderEmail == request.auth.token.email
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'senderEmail', 'senderRole', 'text', 'createdAt'
+          ])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+        );
+        allow update, delete: if isAdmin();
+      }
     }
   }
 }
